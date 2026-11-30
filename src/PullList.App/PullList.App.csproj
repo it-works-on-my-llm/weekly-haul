@@ -17,6 +17,13 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
   </ItemGroup>
 
+  <!-- Switches off Avalonia's build-time telemetry: its targets never load.
+       https://github.com/AvaloniaUI/Avalonia.BuildServices
+       Every project that pulls in Avalonia needs this line. -->
+  <ItemGroup>
+    <PackageReference Include="Avalonia.BuildServices" ExcludeAssets="all" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\PullList.Core\PullList.Core.csproj" />
     <ProjectReference Include="..\PullList.Covers\PullList.Covers.csproj" />

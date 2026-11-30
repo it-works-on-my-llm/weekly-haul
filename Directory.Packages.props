@@ -15,6 +15,14 @@
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
   </ItemGroup>
 
+  <!-- Not used. Referenced only so ExcludeAssets can switch off Avalonia's
+       build-time telemetry (no-telemetry rule). If an Avalonia update needs
+       a newer version, restore fails with a downgrade error: bump this to
+       match. -->
+  <ItemGroup>
+    <PackageVersion Include="Avalonia.BuildServices" Version="12.0.0" />
+  </ItemGroup>
+
   <!-- Test projects only. xunit stays on 3.x because
        Avalonia.Headless.XUnit (UI tests later) is built against it. The
        mtp-off variant is used because the default xunit.v3 package pulls
