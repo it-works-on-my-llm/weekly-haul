@@ -76,3 +76,10 @@ updates:
     # SDK releases are mostly security patches; take them fast.
     cooldown:
       default-days: 1
+    ignore:
+      # Stay on the .NET 10 SDK 1xx feature band: it gets every .NET 10
+      # security patch for the whole support period and it's what Arch
+      # Linux ships. Moving to a newer band or to .NET 11 is a separate,
+      # deliberate decision.
+      - dependency-name: "*"
+        versions: [">= 10.0.200"]
