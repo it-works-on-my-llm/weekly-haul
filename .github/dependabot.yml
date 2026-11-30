@@ -1,0 +1,78 @@
+# Dependabot version updates: weekly PRs for NuGet packages, GitHub Actions
+# and the .NET SDK. Security updates are switched on in repo settings and
+# are not delayed by the cooldowns below.
+# https://docs.github.com/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+version: 2
+
+updates:
+  # NuGet packages (versions live in Directory.Packages.props).
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Chicago
+    open-pull-requests-limit: 5
+    labels: ["dependencies"]
+    commit-message:
+      prefix: build
+      include: scope # -> "build(deps): ..."
+    # New versions wait 7 days before Dependabot offers them.
+    cooldown:
+      default-days: 7
+    groups:
+      # All Avalonia packages, including Avalonia.Headless.XUnit and
+      # Avalonia.BuildServices, must share a version.
+      avalonia:
+        patterns: ["Avalonia", "Avalonia.*"]
+      test-tools:
+        patterns: ["xunit*", "Microsoft.NET.Test.Sdk"]
+      # Majors of other packages come as separate PRs.
+      everything-else:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # Avalonia.Headless.XUnit is built against xunit 3.x; remove when it
+      # supports 4.x.
+      - dependency-name: "xunit*"
+        update-types: ["version-update:semver-major"]
+
+  # GitHub Actions. Workflows pin actions to SHAs; Dependabot updates the
+  # SHA and the version comment together.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Chicago
+    open-pull-requests-limit: 5
+    labels: ["dependencies"]
+    commit-message:
+      prefix: ci
+      include: scope # -> "ci(deps): ..."
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # .NET SDK in global.json. global.json is pinned exactly and the lock
+  # files record SDK-versioned packages, so every SDK PR must also
+  # regenerate packages.lock.json before it can pass CI.
+  - package-ecosystem: dotnet-sdk
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Chicago
+    open-pull-requests-limit: 5
+    labels: ["dependencies"]
+    commit-message:
+      prefix: build
+      include: scope
+    # SDK releases are mostly security patches; take them fast.
+    cooldown:
+      default-days: 1
