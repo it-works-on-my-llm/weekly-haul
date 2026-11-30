@@ -1,0 +1,134 @@
+# CI: build, test, format and Native AOT checks on every PR and push to main.
+#
+# Security notes (this file is high-risk):
+# - Only pull_request, push and workflow_dispatch triggers. Never
+#   pull_request_target: fork PRs must not get a write token or secrets.
+# - The token is read-only, checkout doesn't keep credentials, and no
+#   secrets are used.
+# - Actions are pinned to full commit SHAs (version in the comment).
+# - No untrusted expressions inside run: steps; matrix values go through env.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a PR cancels that PR's older run. Runs on main are never
+# cancelled.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/pull/') }}
+
+# Project no-telemetry rule: no .NET CLI or Avalonia build telemetry.
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: true
+
+# Every job uses the same setup: checkout, then the exact SDK from
+# global.json with the NuGet cache keyed on the lock files.
+# GITHUB_ACTIONS=true makes Directory.Build.props switch on
+# ContinuousIntegrationBuild and locked restore automatically.
+jobs:
+  build-test:
+    name: Build and test (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-latest
+          - name: Windows
+            os: windows-latest
+          - name: macOS
+            os: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - name: Restore
+        run: dotnet restore PullList.slnx
+      - name: Build
+        run: dotnet build PullList.slnx -c Release --no-restore
+      - name: Test
+        run: dotnet test PullList.slnx -c Release --no-build
+
+  format:
+    name: Format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - name: Restore
+        run: dotnet restore PullList.slnx
+      - name: Check formatting
+        run: dotnet format PullList.slnx --verify-no-changes --no-restore
+
+  aot:
+    name: Native AOT (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-latest
+            rid: linux-x64
+          - name: Windows
+            os: windows-latest
+            rid: win-x64
+          - name: macOS
+            os: macos-latest
+            rid: osx-arm64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      # Native AOT on Linux links with clang and needs the zlib headers.
+      - name: Install clang and zlib (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          if command -v clang >/dev/null && dpkg -s zlib1g-dev >/dev/null 2>&1; then
+            echo "clang and zlib1g-dev already installed"
+          else
+            sudo apt-get update
+            sudo apt-get install -y clang zlib1g-dev
+          fi
+      # Fails on a failed publish (bash runs with pipefail) or on any IL
+      # trim/AOT warning in the log.
+      - name: Publish (Native AOT)
+        shell: bash
+        env:
+          RID: ${{ matrix.rid }}
+        run: |
+          dotnet publish src/PullList.App -c Release -r "$RID" | tee publish.log
+          if grep -E 'warning IL[0-9]{4}' publish.log; then
+            echo "::error::Trim/AOT warnings found (listed above)"
+            exit 1
+          fi
