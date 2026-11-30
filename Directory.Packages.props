@@ -24,7 +24,7 @@
   </ItemGroup>
 
   <!-- Test projects only. xunit stays on 3.x because
-       Avalonia.Headless.XUnit (UI tests later) is built against it. The
+       Avalonia.Headless.XUnit (used by the UI tests) is built against it. The
        mtp-off variant is used because the default xunit.v3 package pulls
        in Microsoft Testing Platform telemetry; we run tests with VSTest. -->
   <ItemGroup>

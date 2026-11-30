@@ -14,9 +14,15 @@ public sealed class MainWindowTests
         var window = new MainWindow { DataContext = viewModel };
 
         window.Show();
-
-        Assert.Equal(AppInfo.DisplayName, window.Title);
-        var textBlocks = window.GetLogicalDescendants().OfType<TextBlock>();
-        Assert.Contains(textBlocks, t => t.Text == viewModel.Welcome);
+        try
+        {
+            Assert.Equal(AppInfo.DisplayName, window.Title);
+            var textBlocks = window.GetLogicalDescendants().OfType<TextBlock>();
+            Assert.Contains(textBlocks, t => t.Text == viewModel.Welcome);
+        }
+        finally
+        {
+            window.Close();
+        }
     }
 }
