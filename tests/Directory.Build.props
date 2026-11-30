@@ -7,4 +7,9 @@
     <!-- xunit v3 test projects are executables. -->
     <OutputType>Exe</OutputType>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Every test file uses xunit. -->
+    <Using Include="Xunit" />
+  </ItemGroup>
 </Project>

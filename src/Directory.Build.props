@@ -1,9 +1,13 @@
 <Project>
-  <!-- Settings for library projects under src/. -->
+  <!-- Settings for projects under src/ (libraries and the app). -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
   <PropertyGroup>
-    <!-- Turns on the trim and Native AOT analyzers for every library. -->
+    <!-- Turns on the trim and Native AOT analyzers for every project under src/. -->
     <IsAotCompatible>true</IsAotCompatible>
+    <!-- Publishing with -r passes the RID to every referenced library, so
+         their lock files must cover the same platforms; the list lives
+         here once. -->
+    <RuntimeIdentifiers>win-x64;win-arm64;osx-x64;osx-arm64;linux-x64;linux-arm64</RuntimeIdentifiers>
   </PropertyGroup>
 </Project>
