@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\PullList.Core\PullList.Core.csproj" />
+    <ProjectReference Include="..\PullList.Data\PullList.Data.csproj" />
+  </ItemGroup>
+
+</Project>
