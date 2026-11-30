@@ -34,8 +34,10 @@ indent_size = 4
 # C# code style
 # ---------------------------------------------------------------------------
 
-# Namespaces: file-scoped
-csharp_style_namespace_declarations = file_scoped:suggestion
+# Namespaces: file-scoped. This one is "warning", not "suggestion": IDE0161
+# only reports in builds when the option's own severity is raised.
+# dotnet_diagnostic.IDE0161 (below) alone isn't enough.
+csharp_style_namespace_declarations = file_scoped:warning
 
 # Usings: outside the namespace, System.* first
 csharp_using_directive_placement = outside_namespace:suggestion
@@ -76,7 +78,8 @@ dotnet_style_prefer_is_null_check_over_reference_equality_method = true:suggesti
 # ---------------------------------------------------------------------------
 # Naming rules
 # ---------------------------------------------------------------------------
-# Rules are listed most specific first. The first matching rule wins.
+# Order doesn't matter: Roslyn sorts naming rules by how specific they are
+# (modifiers, then accessibilities, then symbol kinds).
 
 # --- Symbol groups ---
 dotnet_naming_symbols.interfaces.applicable_kinds = interface
@@ -152,3 +155,22 @@ dotnet_naming_rule.types_and_members_pascal_case.severity = suggestion
 dotnet_naming_rule.locals_and_parameters_camel_case.symbols = locals_and_parameters
 dotnet_naming_rule.locals_and_parameters_camel_case.style = camel_case
 dotnet_naming_rule.locals_and_parameters_camel_case.severity = suggestion
+
+# ---------------------------------------------------------------------------
+# Build enforcement
+# ---------------------------------------------------------------------------
+# Naming-rule severities above only apply in the IDE. To make a rule fail
+# the build (EnforceCodeStyleInBuild + TreatWarningsAsErrors, so errors in
+# CI), its diagnostic ID has to be raised here.
+# naming rules
+dotnet_diagnostic.IDE1006.severity = warning
+# file-scoped namespace
+dotnet_diagnostic.IDE0161.severity = warning
+# unnecessary usings
+dotnet_diagnostic.IDE0005.severity = warning
+
+[tests/**.cs]
+# Test code: async test methods don't need an Async suffix and test
+# names may use underscores.
+dotnet_diagnostic.IDE1006.severity = suggestion
+dotnet_diagnostic.CA1707.severity = none
