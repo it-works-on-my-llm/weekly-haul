@@ -1,0 +1,9 @@
+<Project>
+  <!-- Settings for library projects under src/. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <!-- Turns on the trim and Native AOT analyzers for every library. -->
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+</Project>

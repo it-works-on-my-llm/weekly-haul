@@ -1,0 +1,17 @@
+<Project>
+  <!-- Central package management: versions live here, project files list
+       packages without a Version. Transitive pinning lets a version here
+       also override a package pulled in indirectly. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <!-- Test projects only. xunit stays on 3.x on purpose:
+       Avalonia.Headless.XUnit (UI tests later) is built against 3.x. -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageVersion Include="xunit.v3" Version="3.2.2" />
+  </ItemGroup>
+</Project>
