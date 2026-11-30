@@ -10,6 +10,7 @@ Thanks for your interest! Pull List is a small, early-stage fan project with one
 
 ## Ground rules
 
+- **Be kind.** Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 - **No comic data in the repo.** Never commit GCD or Marvel Database data, database files, cover images, publisher logos or trade dress. The app only ships software; users bring their own data. Tests that need data build a small sample at runtime in a temp folder.
 - **No telemetry.** No analytics, crash reporting or other outbound calls, in the app or in the build.
 - **Unofficial project.** "DC" and "Marvel" appear only to describe what the data covers, never in names, icons or branding.
@@ -70,3 +71,4 @@ AI-assisted contributions are welcome for accepted issues, on two conditions:
 
 - The [wiki](https://github.com/it-works-on-my-llm/weekly-haul/wiki) explains where the data comes from, how release dates are worked out and how shelf profiles work.
 - The [README](README.md) covers what the app does.
+- [SUPPORT.md](SUPPORT.md) lists where to get help.
