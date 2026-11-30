@@ -1,7 +1,7 @@
 # CI: build, test, format and Native AOT checks on every PR and push to main.
 #
 # Security notes (this file is high-risk):
-# - Only pull_request, push and workflow_dispatch triggers. Never
+# - Only pull_request, push, schedule and workflow_dispatch triggers. Never
 #   pull_request_target: fork PRs must not get a write token or secrets.
 # - The token is read-only, checkout doesn't keep credentials, and no
 #   secrets are used.
@@ -145,6 +145,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      contents: read  # checkout of this repo
       actions: read   # read this run's job results; nothing else
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
