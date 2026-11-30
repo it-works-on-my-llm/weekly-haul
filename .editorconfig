@@ -1,6 +1,7 @@
 # EditorConfig for Pull List: https://editorconfig.org
-# Style and naming rules are all "suggestion" for now. A later PR decides
-# which of them become build warnings.
+# Most style and naming rules are suggestions. A few fail the build:
+# see the dotnet_diagnostic block at the end of the [*.cs] section and
+# the file-scoped namespace option.
 
 # Top-most EditorConfig file
 root = true
