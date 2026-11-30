@@ -58,7 +58,7 @@ Have an idea? Share it in [Discussions](https://github.com/it-works-on-my-llm/we
 
 ## Contributing
 
-It's early, so the most helpful thing right now is ideas and feedback in [Discussions](https://github.com/it-works-on-my-llm/weekly-haul/discussions). Code contributions will be welcome once the first version is in place, and a contributing guide will explain how.
+It's early, so the most helpful thing right now is ideas and feedback in [Discussions](https://github.com/it-works-on-my-llm/weekly-haul/discussions). Code contributions will open once the project has a license; see [CONTRIBUTING.md](CONTRIBUTING.md) for how to report problems, build from source and, later, send changes.
 
 Please don't submit comic data, cover images or publisher logos. The project only ships software.
 
