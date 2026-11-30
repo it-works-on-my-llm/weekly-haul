@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <PublishAot>true</PublishAot>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- All six target platforms, so packages.lock.json covers every
+         platform and AOT publish works with locked restore. -->
+    <RuntimeIdentifiers>win-x64;win-arm64;osx-x64;osx-arm64;linux-x64;linux-arm64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PullList.Core\PullList.Core.csproj" />
+    <ProjectReference Include="..\PullList.Covers\PullList.Covers.csproj" />
+    <ProjectReference Include="..\PullList.Data\PullList.Data.csproj" />
+    <ProjectReference Include="..\PullList.Import\PullList.Import.csproj" />
+  </ItemGroup>
+
+</Project>
