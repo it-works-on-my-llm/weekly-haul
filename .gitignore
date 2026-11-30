@@ -504,3 +504,11 @@ $RECYCLE.BIN/
 *.p12
 *.key
 .env.*
+# The template ignores any folder named Release/Releases (build output).
+# This app has a "releases" domain, so keep such folders trackable in
+# source and test code. Build output stays ignored because bin/ and obj/
+# are excluded first, and Velopack's root /Releases/ is untouched.
+!/src/**/[Rr]elease/
+!/src/**/[Rr]eleases/
+!/tests/**/[Rr]elease/
+!/tests/**/[Rr]eleases/
