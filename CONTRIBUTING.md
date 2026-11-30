@@ -55,7 +55,7 @@ dotnet run --project src/PullList.App
 4. **Add tests** for new behavior. Don't delete, skip or weaken existing tests without explaining why in the PR.
 5. **Title the PR as a [Conventional Commit](https://www.conventionalcommits.org)**, for example `fix(import): keep variants with no price`. The title becomes the commit message on `main`.
 6. **Describe the change:** what and why, `Closes #N`, every change in behavior, and how you tested it.
-7. **Packages:** adding a NuGet package needs a reason in the PR (name, exact ID, why). If you change packages, run `dotnet restore` and commit the updated `packages.lock.json` files; don't edit them by hand.
+7. **Packages:** adding a NuGet package needs a reason in the PR (name, exact ID, why). If you change packages, run `dotnet restore` and commit the updated `packages.lock.json` files; don't edit them by hand. If the package ships with the app, add it to [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 8. **CI must pass.** The required check is **CI OK**, which sums up the build, tests, formatting and Native AOT checks on Windows, macOS and Linux. CI on pull requests from forks starts after a maintainer approves it.
 
 The maintainer reviews every pull request and squash-merges it.
