@@ -1,7 +1,7 @@
 {
   // Exact pin: packages.lock.json records SDK-versioned packages (ILLink, ILCompiler). Bump this and regenerate lock files together.
   "sdk": {
-    "version": "10.0.114",
+    "version": "11.0.100",
     "rollForward": "disable",
     "allowPrerelease": false
   }
