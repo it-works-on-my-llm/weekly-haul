@@ -7,6 +7,7 @@
     <Project Path="src/PullList.Import/PullList.Import.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/PullList.App.Tests/PullList.App.Tests.csproj" />
     <Project Path="tests/PullList.Core.Tests/PullList.Core.Tests.csproj" />
     <Project Path="tests/PullList.Data.Tests/PullList.Data.Tests.csproj" />
     <Project Path="tests/PullList.Import.Tests/PullList.Import.Tests.csproj" />
