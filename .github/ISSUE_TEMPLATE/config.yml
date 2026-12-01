@@ -3,9 +3,6 @@ contact_links:
   - name: Questions and ideas
     url: https://github.com/it-works-on-my-llm/weekly-haul/discussions
     about: Ask a question or share an idea in Discussions.
-  - name: Report a security problem privately
-    url: https://github.com/it-works-on-my-llm/weekly-haul/security/advisories/new
-    about: Please don't report security problems in public issues.
   - name: How the data works
     url: https://github.com/it-works-on-my-llm/weekly-haul/wiki
     about: Data sources, release dates and shelf profiles.
