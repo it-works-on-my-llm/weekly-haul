@@ -8,7 +8,8 @@ body:
       value: >-
         Thanks for reporting! For a wrong release date or a book with the
         wrong label, use the Data-import problem form instead. For a security
-        problem, use private reporting (see SECURITY.md).
+        problem, use private reporting (see
+        [SECURITY.md](https://github.com/it-works-on-my-llm/weekly-haul/blob/main/SECURITY.md)).
   - type: textarea
     id: what-happened
     attributes:
@@ -52,7 +53,7 @@ body:
     id: logs
     attributes:
       label: Logs or screenshots
-      render: shell
+      description: Paste logs as text, or drag in screenshots.
     validations:
       required: false
   - type: checkboxes
