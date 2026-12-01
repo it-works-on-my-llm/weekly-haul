@@ -1,0 +1,60 @@
+# PR title check.
+#
+# Why: pull requests are squash-merged, so the PR title becomes the commit
+# message on main. This checks the title is a Conventional Commit using the
+# same rules as CONTRIBUTING.md: a known type, an optional known scope, an
+# optional "!", one space after the colon, a lowercase letter or digit next,
+# no period at the end and 72 characters at most.
+#
+# Security: the title is untrusted input written by whoever opens the PR. It
+# reaches the shell only through the TITLE environment variable, never through
+# an expression inside run:. The workflow uses the pull_request trigger (never
+# pull_request_target), has no permissions, checks nothing out and uses no
+# actions, so it only ever reads one string.
+
+name: PR title
+
+on:
+  pull_request:
+    branches: [main]
+    # "edited" reruns the check when the title is changed.
+    types: [opened, edited, synchronize, reopened]
+
+# No token permissions: the check needs nothing from the API or the repo.
+permissions: {}
+
+jobs:
+  pr-title:
+    name: PR title
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check the title is a Conventional Commit
+        env:
+          # Untrusted: only ever used as "$TITLE" in the script below.
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          check_title() {
+            local title=$1
+            local types='feat|fix|docs|chore|ci|refactor|test|perf|build|revert'
+            local scopes='core|data|import|covers|app|publishers|ci|deps|docs|repo'
+            local pattern="^(${types})(\\((${scopes})\\))?!?: [a-z0-9]"
+            [[ $title =~ $pattern ]] || return 1
+            [[ $title != *. ]] || return 1
+            (( ${#title} <= 72 )) || return 1
+          }
+
+          export LC_ALL=C.UTF-8
+          if check_title "$TITLE"; then
+            echo "PR title OK: $TITLE"
+          else
+            echo "::error::PR title is not a Conventional Commit. See CONTRIBUTING.md."
+            echo "Rules:"
+            echo "  type(optional scope)!: description"
+            echo "  types:  feat fix docs chore ci refactor test perf build revert"
+            echo "  scopes: core data import covers app publishers ci deps docs repo"
+            echo "  one space after the colon, then a lowercase letter or digit"
+            echo "  no period at the end, 72 characters or fewer"
+            echo "Good example: fix(import): keep variants with no price"
+            exit 1
+          fi
