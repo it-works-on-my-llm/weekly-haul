@@ -1,0 +1,78 @@
+name: Data-import problem
+description: A wrong release date, a book with the wrong label, or a missing or duplicate book
+type: Bug
+labels: [needs-triage, area:data-import]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Pull List builds its shelf from data you download (see the wiki's Data
+        Sources page). If a book is in the wrong week, has the wrong label, or
+        is missing or duplicated, tell us here. Labels and dates come from
+        rules files, so these are usually easy to fix.
+  - type: dropdown
+    id: problem
+    attributes:
+      label: What's wrong
+      options:
+        - Wrong week or release date
+        - Wrong label (shown or hidden when it shouldn't be)
+        - Book is missing
+        - Book appears twice
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: book
+    attributes:
+      label: The book
+      placeholder: "Series, issue number and cover date, e.g. Uncanny X-Men #376, January 2000"
+    validations:
+      required: true
+  - type: input
+    id: gcd-link
+    attributes:
+      label: GCD link
+      placeholder: "https://www.comics.org/issue/..."
+    validations:
+      required: false
+  - type: textarea
+    id: details
+    attributes:
+      label: What you see vs. what you expected
+    validations:
+      required: true
+  - type: input
+    id: gcd-dump-date
+    attributes:
+      label: GCD dump date
+    validations:
+      required: true
+  - type: input
+    id: marvel-dump-date
+    attributes:
+      label: Marvel Database dump date
+      description: Leave empty if you didn't import it
+    validations:
+      required: false
+  - type: input
+    id: shelf-profile
+    attributes:
+      label: Shelf profile in use
+      placeholder: Story comics
+    validations:
+      required: false
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      placeholder: "e.g. 0.1.0, or 'built from source at <commit>'"
+    validations:
+      required: true
+  - type: textarea
+    id: import-report
+    attributes:
+      label: Import report totals
+      render: shell
+    validations:
+      required: false

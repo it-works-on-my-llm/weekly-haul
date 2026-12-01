@@ -1,0 +1,65 @@
+name: Bug report
+description: Something in the app doesn't work right
+type: Bug
+labels: [needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Thanks for reporting! For a wrong release date or a book with the
+        wrong label, use the Data-import problem form instead. For a security
+        problem, use private reporting (see
+        [SECURITY.md](https://github.com/it-works-on-my-llm/weekly-haul/blob/main/SECURITY.md)).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: OS version
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      placeholder: "e.g. 0.1.0, or 'built from source at <commit>'"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Paste logs as text, or drag in screenshots.
+    validations:
+      required: false
+  - type: checkboxes
+    id: searched
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched existing issues and this hasn't been reported
+          required: true
