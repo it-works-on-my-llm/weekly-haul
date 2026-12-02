@@ -21,6 +21,9 @@ on:
 permissions:
   contents: read
 
+# No job reads or writes the Actions cache; packages come from nuget.org, locked by the lock files.
+cache-mode: none
+
 # A new push to a PR cancels that PR's older run. Runs on main are never
 # cancelled.
 concurrency:
@@ -34,7 +37,7 @@ env:
   DOTNET_NOLOGO: true
 
 # Every job uses the same setup: checkout, then the exact SDK from
-# global.json with the NuGet cache keyed on the lock files.
+# global.json. Packages restore from nuget.org, locked by the lock files.
 # GITHUB_ACTIONS=true makes Directory.Build.props switch on
 # ContinuousIntegrationBuild and locked restore automatically.
 jobs:
@@ -59,8 +62,6 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-          cache: true
-          cache-dependency-path: '**/packages.lock.json'
       - name: Restore
         run: dotnet restore PullList.slnx
       - name: Build
@@ -79,8 +80,6 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-          cache: true
-          cache-dependency-path: '**/packages.lock.json'
       - name: Restore
         run: dotnet restore PullList.slnx
       - name: Check formatting
@@ -110,8 +109,6 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-          cache: true
-          cache-dependency-path: '**/packages.lock.json'
       # Native AOT on Linux links with clang and needs the zlib headers.
       - name: Install clang and zlib (Linux)
         if: runner.os == 'Linux'
