@@ -48,6 +48,8 @@ No accounts, no ads, no analytics, no tracking of any kind. Everything stays on 
 
 ## Roadmap
 
+See what's done, what's in progress and what's planned on the [public roadmap](https://github.com/users/it-works-on-my-llm/projects/1/views/1).
+
 - **First release:** browsing any week, the comic shop (with everything always in stock), reading tracking, reading lists, optional covers, and installers that keep themselves up to date.
 - **Next:** stock that sells out and restocks, a back-issue bin, ratings and notes, a guided mode that suggests a pull list from a reading list, and series and creator pages.
 - **Later:** more publishers (Image, BOOM!, Dark Horse, IDW), more looks and themes, and optional sync between computers.
