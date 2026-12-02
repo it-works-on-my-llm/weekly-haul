@@ -19,7 +19,7 @@ public static class SelfCheck
     /// SQLitePCLRaw.bundle_e_sqlite3 brings in. A SQLite bump must update this
     /// on purpose.
     /// </remarks>
-    public const string ExpectedSqliteVersion = "3.53.4";
+    public const string ExpectedSqliteVersion = "0.0.0";
 
     private const int BulkRowCount = 10_000;
     private const int SeriesCount = 10;
