@@ -6,11 +6,12 @@ public sealed class DateEstimatesTests
     private static readonly NewComicDaySchedule Schedule = new(
         [new NewComicDayPeriod(new DateOnly(1950, 1, 2), DayOfWeek.Wednesday)]);
 
-    [Fact]
-    public void Flat_rule_is_45_days_before_the_cover_month_on_new_comic_day()
+    [Theory]
+    [InlineData(3, 1999, 1, 13)] // Mar 1 1999 - 45 days = Fri Jan 15, snapped back to Wed Jan 13
+    [InlineData(12, 1999, 10, 13)] // Wed Dec 1 1999 - 45 = Sun Oct 17 -> Wed Oct 13; -44 would be the next week
+    public void Flat_rule_is_45_days_before_the_cover_month_on_new_comic_day(int coverMonth, int y, int m, int d)
     {
-        // Mar 1 1999 - 45 days = Fri Jan 15, snapped back to Wed Jan 13.
-        Assert.Equal(new DateOnly(1999, 1, 13), DateEstimates.FlatRule(1999, 3, Schedule));
+        Assert.Equal(new DateOnly(y, m, d), DateEstimates.FlatRule(1999, coverMonth, Schedule));
     }
 
     [Fact]
