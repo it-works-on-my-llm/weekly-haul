@@ -4,6 +4,6 @@ namespace PullList.App;
 public static class AppInfo
 {
     /// <summary>The name shown in window titles.</summary>
-    // Working title; the app name is still an open decision. Change it here only.
-    public const string DisplayName = "Pull List";
+    // The app's name, decided in #92. Change it here only.
+    public const string DisplayName = "Weekly Haul";
 }

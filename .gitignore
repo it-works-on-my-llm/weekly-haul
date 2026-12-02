@@ -481,7 +481,7 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
-# --- Pull List: local data and secrets (never commit) ---
+# --- Weekly Haul: local data and secrets (never commit) ---
 # Release/user databases and SQLite side files
 *.db
 *.db-wal

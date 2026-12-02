@@ -4,7 +4,7 @@
 
 Please don't report security problems in public issues or discussions. Use the private reporting form instead: **[Report a vulnerability](https://github.com/it-works-on-my-llm/weekly-haul/security/advisories/new)**.
 
-Tell me what's affected, how to reproduce it and what an attacker could do with it. Pull List is a one-person spare-time project, so I aim to reply within a week and will keep you posted until it's fixed.
+Tell me what's affected, how to reproduce it and what an attacker could do with it. Weekly Haul is a one-person spare-time project, so I aim to reply within a week and will keep you posted until it's fixed.
 
 ## Supported versions
 

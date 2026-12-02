@@ -1,6 +1,6 @@
 # Third-party notices
 
-Pull List includes software made by others. This file lists it, with the licenses that require these notices. It covers the software in the app; credits for comic data are in the README and in the app's About screen.
+Weekly Haul includes software made by others. This file lists it, with the licenses that require these notices. It covers the software in the app; credits for comic data are in the README and in the app's About screen.
 
 ## Components
 

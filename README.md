@@ -1,12 +1,10 @@
-# Pull List
-
-*Working title. The name will change before the first release.*
+# Weekly Haul
 
 **Step back into any week of comics.** Pick a date, say the first week of March 1999, and see every DC and Marvel comic that came out that week. Keep track of what you've read, build reading lists, or open a fictional comic shop and live through the releases one week at a time.
 
 Free and open source. Works offline. Runs on Windows, macOS and Linux.
 
-> 🚧 **Early days.** Pull List is in active development and there's nothing to download yet. Watch or star the repo to hear when the first release is out.
+> 🚧 **Early days.** Weekly Haul is in active development and there's nothing to download yet. Watch or star the repo to hear when the first release is out.
 
 ## What you can do
 
@@ -30,12 +28,12 @@ Build reading lists with chapters and notes, and mark entries as essential, opti
 
 ## How it works: you bring the data
 
-Pull List doesn't include any comic data. It uses the [Grand Comics Database](https://www.comics.org) (GCD), a huge catalogue of comics built by volunteers, which offers its data as a free download.
+Weekly Haul doesn't include any comic data. It uses the [Grand Comics Database](https://www.comics.org) (GCD), a huge catalogue of comics built by volunteers, which offers its data as a free download.
 
 The first time you open the app, it walks you through setup:
 
 1. Make a free account at comics.org and download the latest data file.
-2. Point Pull List at the file you downloaded.
+2. Point Weekly Haul at the file you downloaded.
 3. Wait a few minutes while it builds your release calendar.
 
 When the GCD publishes a newer file, download it and import it again. Your reading history, lists and save slots are kept.
@@ -54,7 +52,7 @@ See what's done, what's in progress and what's planned on the [public roadmap](h
 - **Next:** stock that sells out and restocks, a back-issue bin, ratings and notes, a guided mode that suggests a pull list from a reading list, and series and creator pages.
 - **Later:** more publishers (Image, BOOM!, Dark Horse, IDW), more looks and themes, and optional sync between computers.
 
-Pull List isn't a comic reader. When you buy an issue in the shop, it can open that issue in whichever reading service you use.
+Weekly Haul isn't a comic reader. When you buy an issue in the shop, it can open that issue in whichever reading service you use.
 
 Have an idea? Share it in [Discussions](https://github.com/it-works-on-my-llm/weekly-haul/discussions).
 
@@ -66,16 +64,16 @@ Please don't submit comic data, cover images or publisher logos. The project onl
 
 ## Under the hood
 
-Pull List is a native desktop app written in C# with [Avalonia](https://avaloniaui.net), so it starts fast and stays light. Build instructions will arrive with the first code.
+Weekly Haul is a native desktop app written in C# with [Avalonia](https://avaloniaui.net), so it starts fast and stays light. Build instructions will arrive with the first code.
 
 ## Credits
 
-- Comic data comes from the **Grand Comics Database™** ([comics.org](https://www.comics.org)) and is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). You download it yourself, and it's never included in this project. The Grand Comics Database does not endorse Pull List.
+- Comic data comes from the **Grand Comics Database™** ([comics.org](https://www.comics.org)) and is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). You download it yourself, and it's never included in this project. The Grand Comics Database does not endorse Weekly Haul.
 - Optional cover images are provided through the [Comic Vine](https://comicvine.gamespot.com) API using your own key. Covers belong to their respective copyright holders.
 
 ## Disclaimer
 
-Pull List is an unofficial fan project. It is not affiliated with, endorsed by, or sponsored by DC, Marvel, their parent companies, the Grand Comics Database, or Comic Vine. DC, Marvel, and all related titles and characters are trademarks of their respective owners. They're mentioned here only to describe what the app shows. The comic shop in Sim mode is fictional.
+Weekly Haul is an unofficial fan project. It is not affiliated with, endorsed by, or sponsored by DC, Marvel, their parent companies, the Grand Comics Database, or Comic Vine. DC, Marvel, and all related titles and characters are trademarks of their respective owners. They're mentioned here only to describe what the app shows. The comic shop in Sim mode is fictional.
 
 ## License
 
