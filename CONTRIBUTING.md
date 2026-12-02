@@ -6,7 +6,7 @@ Thanks for your interest! Weekly Haul is a small, early-stage fan project with o
 
 - **Ideas, questions and feedback** are welcome now in [Discussions](https://github.com/it-works-on-my-llm/weekly-haul/discussions).
 - **Bug reports** are welcome as issues.
-- **Code contributions** will open once the project has a license (MIT or Apache-2.0, still being decided). Until then it isn't clear what contributed code could be used for, so please hold off on pull requests with code.
+- **Code contributions** are accepted under the project's [MIT License](LICENSE).
 
 ## Ground rules
 
@@ -47,7 +47,7 @@ dotnet format PullList.slnx         # fix formatting
 dotnet run --project src/PullList.App
 ```
 
-## How changes are made (once code contributions open)
+## How changes are made
 
 1. **Start with an issue** for any new feature or change in behavior, and wait for a thumbs-up before writing code. Small bug fixes and typos can go straight to a pull request.
 2. **Fork the repo** and create a branch named like `fix/57-sqlite-lock` or `feat/42-weekly-diff-view` (type, issue number, short description).

@@ -46,6 +46,8 @@ No accounts, no ads, no analytics, no tracking of any kind. Everything stays on 
 
 ## Roadmap
 
+See what's done, what's in progress and what's planned on the [public roadmap](https://github.com/users/it-works-on-my-llm/projects/1/views/1).
+
 - **First release:** browsing any week, the comic shop (with everything always in stock), reading tracking, reading lists, optional covers, and installers that keep themselves up to date.
 - **Next:** stock that sells out and restocks, a back-issue bin, ratings and notes, a guided mode that suggests a pull list from a reading list, and series and creator pages.
 - **Later:** more publishers (Image, BOOM!, Dark Horse, IDW), more looks and themes, and optional sync between computers.
@@ -56,7 +58,7 @@ Have an idea? Share it in [Discussions](https://github.com/it-works-on-my-llm/we
 
 ## Contributing
 
-It's early, so the most helpful thing right now is ideas and feedback in [Discussions](https://github.com/it-works-on-my-llm/weekly-haul/discussions). Code contributions will open once the project has a license; see [CONTRIBUTING.md](CONTRIBUTING.md) for how to report problems, build from source and, later, send changes.
+It's early, so the most helpful thing right now is ideas and feedback in [Discussions](https://github.com/it-works-on-my-llm/weekly-haul/discussions). Code contributions are accepted under the MIT License; see [CONTRIBUTING.md](CONTRIBUTING.md) for how to report problems, build from source and send changes.
 
 Please don't submit comic data, cover images or publisher logos. The project only ships software.
 
@@ -75,4 +77,4 @@ Weekly Haul is an unofficial fan project. It is not affiliated with, endorsed by
 
 ## License
 
-A license will be added before the first code lands.
+The code is under the [MIT License](LICENSE). The data you import, from the Grand Comics Database and the Marvel Database, is under its own CC BY-SA licenses and never ships with the app. Notices for third-party software are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
