@@ -1,4 +1,4 @@
-# CI: build, test, format and Native AOT checks on every PR and push to main.
+# CI: build, test, format, Native AOT and a published-app self-check on every PR and push to main.
 #
 # Security notes (this file is high-risk):
 # - Only pull_request, push, schedule and workflow_dispatch triggers. Never
@@ -132,6 +132,36 @@ jobs:
           dotnet publish src/PullList.App -c Release -r "$RID" | tee publish.log
           if grep -E 'warning IL[0-9]{4}' publish.log; then
             echo "::error::Trim/AOT warnings found (listed above)"
+            exit 1
+          fi
+      # Runs the published app's hidden --self-check (SQLite version, prepared
+      # bulk insert, ATTACH join, cleanup) and checks that the native SQLite
+      # library ships next to it. Fails unless the app exits with 0.
+      - name: Run the self-check
+        shell: bash
+        env:
+          RID: ${{ matrix.rid }}
+          APP_OS: ${{ runner.os }}
+        run: |
+          publish="src/PullList.App/bin/Release/net10.0/$RID/publish"
+          case "$APP_OS" in
+            Linux)   app="PullList.App";     sqlite="libe_sqlite3.so" ;;
+            macOS)   app="PullList.App";     sqlite="libe_sqlite3.dylib" ;;
+            Windows) app="PullList.App.exe"; sqlite="e_sqlite3.dll" ;;
+            *) echo "::error::Unknown runner OS: $APP_OS"; exit 1 ;;
+          esac
+          if [ ! -f "$publish/$sqlite" ]; then
+            echo "::error::$sqlite is missing from $publish"
+            ls -la "$publish"
+            exit 1
+          fi
+          set +e
+          "$publish/$app" --self-check > self-check.log 2>&1
+          code=$?
+          set -e
+          cat self-check.log
+          if [ "$code" -ne 0 ]; then
+            echo "::error::The self-check failed (exit code $code)"
             exit 1
           fi
 
