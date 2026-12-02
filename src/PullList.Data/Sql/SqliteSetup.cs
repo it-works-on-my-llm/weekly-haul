@@ -1,0 +1,55 @@
+using Microsoft.Data.Sqlite;
+
+namespace PullList.Data;
+
+/// <summary>
+/// One-time setup of the native SQLite library, and the way to open
+/// connections.
+/// </summary>
+/// <remarks>
+/// Microsoft.Data.Sqlite.Core doesn't load a native SQLite library by itself:
+/// the chosen bundle has to be initialized first. Open connections through
+/// <see cref="Open"/>, which does that.
+/// </remarks>
+public static class SqliteSetup
+{
+    private static readonly Lock InitLock = new();
+    private static bool _initialized;
+
+    /// <summary>Initializes the bundled SQLite library once; safe to call from any thread.</summary>
+    public static void EnsureInitialized()
+    {
+        if (Volatile.Read(ref _initialized))
+        {
+            return;
+        }
+
+        lock (InitLock)
+        {
+            if (!_initialized)
+            {
+                SQLitePCL.Batteries_V2.Init();
+                Volatile.Write(ref _initialized, true);
+            }
+        }
+    }
+
+    /// <summary>Opens a connection to the SQLite file at <paramref name="path"/>, creating it if needed.</summary>
+    public static SqliteConnection Open(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        EnsureInitialized();
+        var builder = new SqliteConnectionStringBuilder { DataSource = path, Mode = SqliteOpenMode.ReadWriteCreate };
+        var connection = new SqliteConnection(builder.ConnectionString);
+        try
+        {
+            connection.Open();
+            return connection;
+        }
+        catch
+        {
+            connection.Dispose();
+            throw;
+        }
+    }
+}
