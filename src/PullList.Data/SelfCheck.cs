@@ -141,9 +141,11 @@ public static class SelfCheck
         }
         catch (IOException)
         {
+            // Best-effort output in a self-check that must never throw; nothing more to do.
         }
         catch (ObjectDisposedException)
         {
+            // Best-effort output in a self-check that must never throw; nothing more to do.
         }
     }
 
@@ -161,9 +163,11 @@ public static class SelfCheck
         }
         catch (IOException)
         {
+            // Best-effort cleanup in a self-check that must never throw; nothing more to do.
         }
         catch (UnauthorizedAccessException)
         {
+            // Best-effort cleanup in a self-check that must never throw; nothing more to do.
         }
     }
 }
