@@ -145,6 +145,12 @@ public sealed class DateChainTests
     }
 
     [Fact]
+    public void Year_spread_facts_are_checked_even_when_an_earlier_tier_wins()
+    {
+        Assert.Throws<ArgumentException>(() => DateChain.Resolve(Single() with { GcdOnSale = OtherNearDate, YearSpreadIndex = 1 }, Schedule));
+    }
+
+    [Fact]
     public void Nothing_known_gives_no_date()
     {
         Assert.Null(DateChain.Resolve(new DateFacts { Format = Format.Magazine }, Schedule));

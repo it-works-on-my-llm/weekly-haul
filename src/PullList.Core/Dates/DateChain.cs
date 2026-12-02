@@ -32,6 +32,11 @@ public static class DateChain
     {
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(schedule);
+        if (facts.YearSpreadIndex.HasValue != facts.YearSpreadCount.HasValue)
+        {
+            throw new ArgumentException("Set both the year-spread index and count, or neither.", nameof(facts));
+        }
+
         bool collected = facts.Format == Format.CollectedEdition;
         CoverDate? cover = facts.CoverDate;
 
@@ -86,11 +91,6 @@ public static class DateChain
 
         if ((facts.GcdPartialOnSale?.Year ?? cover?.Year) is int year)
         {
-            if (facts.YearSpreadIndex.HasValue != facts.YearSpreadCount.HasValue)
-            {
-                throw new ArgumentException("Set both the year-spread index and count, or neither.", nameof(facts));
-            }
-
             DateOnly spread = DateEstimates.YearSpread(year, facts.YearSpreadIndex ?? 0, facts.YearSpreadCount ?? 1, schedule);
             return Found(spread, DateSource.YearSpread);
         }
