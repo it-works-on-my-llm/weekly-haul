@@ -169,6 +169,8 @@ dotnet_diagnostic.IDE1006.severity = warning
 dotnet_diagnostic.IDE0161.severity = warning
 # unnecessary usings
 dotnet_diagnostic.IDE0005.severity = warning
+# SQL text built from non-constant strings (use Sql.Of in PullList.Data)
+dotnet_diagnostic.CA2100.severity = error
 
 [tests/**.cs]
 # Test code: async test methods don't need an Async suffix and test
