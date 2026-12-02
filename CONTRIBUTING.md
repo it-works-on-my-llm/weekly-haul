@@ -1,6 +1,6 @@
-# Contributing to Pull List
+# Contributing to Weekly Haul
 
-Thanks for your interest! Pull List is a small, early-stage fan project with one maintainer, so this guide keeps things simple.
+Thanks for your interest! Weekly Haul is a small, early-stage fan project with one maintainer, so this guide keeps things simple.
 
 ## Where things stand
 

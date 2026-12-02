@@ -1,4 +1,4 @@
-# EditorConfig for Pull List: https://editorconfig.org
+# EditorConfig for Weekly Haul: https://editorconfig.org
 # Most style and naming rules are suggestions. A few fail the build:
 # see the dotnet_diagnostic block at the end of the [*.cs] section and
 # the file-scoped namespace option.
