@@ -9,7 +9,8 @@ namespace PullList.Data;
 /// <remarks>
 /// Microsoft.Data.Sqlite.Core doesn't load a native SQLite library by itself:
 /// the chosen bundle has to be initialized first. Open connections through
-/// <see cref="Open"/>, which does that.
+/// <see cref="Open"/>, which does that; the SQL helpers also do it before
+/// they run a command.
 /// </remarks>
 public static class SqliteSetup
 {
