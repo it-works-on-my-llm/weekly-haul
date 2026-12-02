@@ -9,9 +9,7 @@ public sealed class SqliteSetupTests
         using var command = db.Connection.CreateCommand();
         command.CommandText = "SELECT sqlite_version()";
 
-        // The version of the native "SQLite" package that SQLitePCLRaw.bundle_e_sqlite3
-        // brings in. A SQLite bump must update this on purpose.
-        Assert.Equal("3.53.4", command.ExecuteScalar());
+        Assert.Equal(SelfCheck.ExpectedSqliteVersion, command.ExecuteScalar());
     }
 
     [Fact]
