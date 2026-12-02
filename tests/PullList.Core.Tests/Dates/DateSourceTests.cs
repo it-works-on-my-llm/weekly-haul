@@ -18,6 +18,10 @@ public sealed class DateSourceTests
     [InlineData(DateSource.MarvelDatabaseFallback, DateConfidence.Uncertain)]
     [InlineData(DateSource.PerSeriesRule, DateConfidence.Estimated)]
     [InlineData(DateSource.FlatRule, DateConfidence.Estimated)]
+    [InlineData(DateSource.GcdMonthOnly, DateConfidence.Estimated)]
+    [InlineData(DateSource.GcdKeyDate, DateConfidence.Estimated)]
+    [InlineData(DateSource.CoverMonth, DateConfidence.Estimated)]
+    [InlineData(DateSource.YearSpread, DateConfidence.Estimated)]
     public void Maps_each_source_to_its_confidence(DateSource source, DateConfidence expected)
     {
         Assert.Equal(expected, source.Confidence());
