@@ -99,5 +99,18 @@ both "11. build and test has macOS, Native AOT has none" pass fail \
 both "12. each job type succeeds on a different flavour" pass pass \
   "$(run_jobs ok unassigned unassigned ok)"
 
+no_macos=$(
+  {
+    job "Build and test (Linux)" ok
+    job "Build and test (Windows)" ok
+    job "Format" ok
+    job "Native AOT (Linux)" ok
+    job "Native AOT (Windows)" ok
+    job "CI OK" running
+  } | jq -s '{total_count: length, jobs: .}'
+)
+both "13. no macOS jobs at all" pass fail "$no_macos"
+check "13. no macOS jobs at all" schedule fail "$no_macos"
+
 echo "$((total - failures))/$total checks passed"
 [ "$failures" -eq 0 ]

@@ -14,6 +14,7 @@
 #   "Build and test" or "Native AOT") also needs at least one macOS job
 #   that succeeded, Apple Silicon or Intel, so macOS problems still surface
 #   within a day.
+# - Outside pull requests, a run with no macOS jobs at all fails.
 # - A run with no jobs fails.
 #
 # Input:    JSON from GET /repos/{repo}/actions/runs/{id}/attempts/{n}/jobs
@@ -36,4 +37,5 @@ def job_type: .name | split(" (")[0];
   and ([$jobs[] | select(is_macos | not)] | all(.conclusion == "success"))
   and ($macos | all(.conclusion == "success" or never_assigned))
   and ( $event == "pull_request"
-        or ($macos | group_by(job_type) | all(any(.conclusion == "success"))) )
+        or ( ($macos | length) > 0
+             and ($macos | group_by(job_type) | all(any(.conclusion == "success"))) ) )
