@@ -1,4 +1,5 @@
 # CI: build, test, format, Native AOT and a published-app self-check on every PR and push to main.
+# macOS also runs on Intel, a fallback so main and nightly can pass when no Apple Silicon runner is free.
 #
 # Security notes (this file is high-risk):
 # - Only pull_request, push, schedule and workflow_dispatch triggers. Never
@@ -55,6 +56,8 @@ jobs:
             os: windows-latest
           - name: macOS
             os: macos-latest
+          - name: macOS Intel
+            os: macos-15-intel
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -84,6 +87,9 @@ jobs:
         run: dotnet restore PullList.slnx
       - name: Check formatting
         run: dotnet format PullList.slnx --verify-no-changes --no-restore
+      # Checks the CI OK rules in .github/ci-ok.jq against sample job lists.
+      - name: Test the CI OK rules
+        run: bash .github/ci-ok-tests.sh
 
   aot:
     name: Native AOT (${{ matrix.name }})
@@ -102,6 +108,9 @@ jobs:
           - name: macOS
             os: macos-latest
             rid: osx-arm64
+          - name: macOS Intel
+            os: macos-15-intel
+            rid: osx-x64
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -188,6 +197,6 @@ jobs:
             echo "::error title=CI failed::A job failed, or macOS didn't pass outside a pull request."
             exit 1
           fi
-          if jq -e '.jobs[] | select((.name | endswith("(macOS)")) and .conclusion == "cancelled")' jobs.json > /dev/null; then
+          if jq -e '.jobs[] | select((.name | test("\\(macOS( Intel)?\\)$")) and .conclusion == "cancelled")' jobs.json > /dev/null; then
             echo "::warning title=macOS not run::GitHub never assigned a macOS runner. It will be re-checked on main and nightly."
           fi
