@@ -141,7 +141,7 @@ jobs:
             exit 1
           fi
       # Runs the published app's hidden --self-check (SQLite version, prepared
-      # bulk insert, ATTACH join, cleanup) and checks that the native SQLite
+      # bulk insert, ATTACH join, migrations, cleanup) and checks that the native SQLite
       # library ships next to it. Fails unless the app exits with 0.
       - name: Run the self-check
         shell: bash
