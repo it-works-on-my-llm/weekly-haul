@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using Microsoft.Data.Sqlite;
 
 namespace PullList.Data;
@@ -73,6 +74,28 @@ public static class SqliteConnectionExtensions
         using var command = CreateCommand(connection, statement, transaction);
         object? value = command.ExecuteScalar();
         return value is null or DBNull ? null : (string)value;
+    }
+
+    /// <summary>Reads the database's schema version (PRAGMA user_version).</summary>
+    internal static long GetUserVersion(this SqliteConnection connection, SqliteTransaction? transaction = null)
+    {
+        return connection.ScalarInt64(Sql.Of($"PRAGMA user_version"), transaction) ?? 0;
+    }
+
+    /// <summary>Sets the database's schema version (PRAGMA user_version) inside <paramref name="transaction"/>.</summary>
+    [SuppressMessage(
+        "Security",
+        "CA2100:Review SQL queries for security vulnerabilities",
+        Justification = "SQLite doesn't accept a parameter here; the value is an int, so nothing can be injected.")]
+    internal static void SetUserVersion(this SqliteConnection connection, int version, SqliteTransaction transaction)
+    {
+        ArgumentNullException.ThrowIfNull(connection);
+        ArgumentOutOfRangeException.ThrowIfNegative(version);
+        using var command = connection.CreateCommand();
+        command.CommandText = "PRAGMA user_version = " + version.ToString(CultureInfo.InvariantCulture);
+        command.CommandTimeout = CommandTimeoutSeconds;
+        command.Transaction = transaction;
+        command.ExecuteNonQuery();
     }
 
     [SuppressMessage(
