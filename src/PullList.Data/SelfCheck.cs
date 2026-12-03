@@ -25,6 +25,13 @@ public static class SelfCheck
     private const int SeriesCount = 10;
     private const int JoinedRowCount = BulkRowCount / SeriesCount;
 
+    // Self-check only, not the app's schema.
+    private static readonly Migration[] CheckMigrations =
+    [
+        new(1, "add check_parent", Sql.Of($"CREATE TABLE check_parent (id INTEGER PRIMARY KEY)")),
+        new(2, "add check_child", Sql.Of($"CREATE TABLE check_child (id INTEGER PRIMARY KEY, parent_id INTEGER NOT NULL REFERENCES check_parent(id)); INSERT INTO check_parent (id) VALUES (1); INSERT INTO check_child (id, parent_id) VALUES (1, 1)")),
+    ];
+
     /// <summary>
     /// Runs the checks, writing one line per step. Returns false, with a
     /// "self-check failed" line, instead of throwing.
@@ -60,6 +67,10 @@ public static class SelfCheck
                 AttachJoin(main, Path.Combine(folder.FullName, "other.db"));
                 output.WriteLine("ok: ATTACH join across two files");
             }
+
+            step = "migrations";
+            RunMigrations(folder.FullName);
+            output.WriteLine("ok: migrations (new database to v2, rerun, v1 to v2 upgrade with a backup)");
 
             step = "cleanup";
             SqliteConnection.ClearAllPools();
@@ -130,6 +141,57 @@ public static class SelfCheck
         if (joined != JoinedRowCount)
         {
             throw new InvalidOperationException($"The join found {joined} rows, expected {JoinedRowCount}.");
+        }
+    }
+
+    /// <summary>
+    /// Runs <see cref="MigrationRunner"/> on two files in <paramref name="folder"/>:
+    /// a new database taken to v2 and run again, then a v1 database upgraded,
+    /// which makes a backup through SQLite's backup API.
+    /// </summary>
+    private static void RunMigrations(string folder)
+    {
+        try
+        {
+            string path = Path.Combine(folder, "migrations.db");
+            ExpectResult("first run", MigrationRunner.Migrate(path, CheckMigrations), new MigrationResult(0, 2, null));
+            ExpectResult("second run", MigrationRunner.Migrate(path, CheckMigrations), new MigrationResult(2, 2, null));
+            using (var db = SqliteSetup.Open(path))
+            {
+                long version = db.GetUserVersion();
+                if (version != 2)
+                {
+                    throw new InvalidOperationException($"user_version is {version}, expected 2.");
+                }
+
+                long? children = db.ScalarInt64(Sql.Of($"SELECT count(*) FROM check_child"));
+                if (children != 1)
+                {
+                    throw new InvalidOperationException($"check_child has {children} rows, expected 1.");
+                }
+            }
+
+            string upgradePath = Path.Combine(folder, "upgrade.db");
+            string backupPath = upgradePath + ".bak-v1";
+            ExpectResult("v1 run", MigrationRunner.Migrate(upgradePath, [CheckMigrations[0]]), new MigrationResult(0, 1, null));
+            ExpectResult("upgrade", MigrationRunner.Migrate(upgradePath, CheckMigrations), new MigrationResult(1, 2, backupPath));
+            if (!File.Exists(backupPath))
+            {
+                throw new InvalidOperationException($"The backup {backupPath} is missing.");
+            }
+        }
+        catch (MigrationFailedException ex)
+        {
+            // Include the cause (for example the integrity check's finding), not only the step.
+            throw new InvalidOperationException($"{ex.Message} {ex.InnerException?.Message}", ex);
+        }
+    }
+
+    private static void ExpectResult(string run, MigrationResult actual, MigrationResult expected)
+    {
+        if (actual != expected)
+        {
+            throw new InvalidOperationException($"The {run} returned {actual}, expected {expected}.");
         }
     }
 
