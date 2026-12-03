@@ -9,4 +9,9 @@
     <ProjectReference Include="..\PullList.Core\PullList.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The tests call the internal user_version helpers. -->
+    <InternalsVisibleTo Include="PullList.Data.Tests" />
+  </ItemGroup>
+
 </Project>
