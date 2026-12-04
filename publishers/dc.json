@@ -1,0 +1,30 @@
+// New-comic-day periods were set from a month-by-month survey of the GCD dump
+// (Nov 2026). Split eras use one representative day; recorded dates are never
+// moved, only estimates.
+{
+  "format": 1,
+  "id": "dc",
+  "displayName": "DC",
+  "source": "gcd",
+  "gcdPublisherIds": [
+    54,    // DC (main record)
+    647,   // Kitchen Sink Press; DC
+    674,   // DC; Dark Horse
+    2618,  // DC; Harris Comics
+    2873,  // DC / United States Postal Service
+    3707,  // DC; Wizard
+    4987,  // DC; Malibu
+    14035, // DC; Fleetway
+    17792  // DC; Kodansha Ltd.
+  ],
+  "newComicDays": [
+    { "from": "1935-01-07", "day": null },
+    { "from": "1954-12-27", "day": "Tuesday" },
+    { "from": "1962-12-31", "day": "Thursday" },
+    { "from": "1965-12-27", "day": "Tuesday" },
+    { "from": "1988-04-25", "day": "Thursday" },
+    { "from": "1996-04-01", "day": "Wednesday" },
+    { "from": "2020-03-30", "day": "Tuesday" },
+    { "from": "2024-07-01", "day": "Wednesday" }
+  ]
+}

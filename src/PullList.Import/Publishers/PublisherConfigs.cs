@@ -24,10 +24,13 @@ public static class PublisherConfigs
     /// <summary>The largest file read; anything bigger is refused before parsing.</summary>
     public const int MaxBytes = 1024 * 1024;
 
+    private const string ResourcePrefix = "publishers/";
     private const int MaxDisplayName = 100;
 
     private static readonly string[] TopNames = ["format", "id", "displayName", "source", "gcdPublisherIds", "newComicDays"];
     private static readonly string[] PeriodNames = ["from", "day"];
+    // The self-check expects exactly these ids; add a new shipped config here too, or the self-check fails on purpose.
+    private static readonly string[] ShippedIds = ["dc", "marvel"];
 
     /// <summary>Reads and checks <paramref name="files"/>; the configs returned have no mistakes.</summary>
     public static (IReadOnlyList<PublisherConfig> Configs, IReadOnlyList<PublisherConfigError> Errors) Load(IEnumerable<(string Origin, Stream Json)> files)
@@ -73,6 +76,63 @@ public static class PublisherConfigs
         }
 
         return (configs, errors);
+    }
+
+    /// <summary>Loads the configs shipped inside the app.</summary>
+    /// <exception cref="InvalidOperationException">A shipped config has a mistake, which is a bug.</exception>
+    public static IReadOnlyList<PublisherConfig> LoadShipped()
+    {
+        var assembly = typeof(PublisherConfigs).Assembly;
+        var names = assembly.GetManifestResourceNames()
+            .Where(n => n.StartsWith(ResourcePrefix, StringComparison.Ordinal) && n.EndsWith(".json", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal)
+            .ToList();
+        // Can't be null: the name comes from this assembly's own resource list.
+        var streams = names.Select(n => assembly.GetManifestResourceStream(n)!).ToList();
+        try
+        {
+            var (configs, errors) = Load(names.Zip(streams));
+            if (errors.Count > 0)
+            {
+                throw new InvalidOperationException("The shipped publisher configs have mistakes: " + string.Join("; ", errors.Select(e => $"{e.Origin}: {e.Message}")));
+            }
+
+            return configs;
+        }
+        finally
+        {
+            streams.ForEach(s => s.Dispose());
+        }
+    }
+
+    /// <summary>
+    /// The published app's self-check step: loads the shipped configs and writes
+    /// one line. Returns false, with a "self-check failed" line, instead of throwing.
+    /// </summary>
+    /// <remarks>
+    /// It also expects exactly the shipped ids, so a config left out of the build
+    /// fails the check instead of quietly loading fewer configs. Calling this from
+    /// the app also keeps the trimmer from dropping the embedded files.
+    /// </remarks>
+    public static bool CheckShipped(TextWriter output)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+        try
+        {
+            var ids = LoadShipped().Select(c => c.Id).ToList();
+            if (!ids.SequenceEqual(ShippedIds))
+            {
+                throw new InvalidOperationException($"expected {string.Join(", ", ShippedIds)} but loaded {(ids.Count == 0 ? "none" : string.Join(", ", ids))}.");
+            }
+
+            output.WriteLine($"ok: publisher configs ({string.Join(", ", ids)})");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            output.WriteLine($"self-check failed: publisher configs: {ex.Message}");
+            return false;
+        }
     }
 
     private static PublisherConfig? Read(Stream json, List<string> problems)

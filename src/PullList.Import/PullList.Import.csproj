@@ -5,4 +5,8 @@
     <ProjectReference Include="..\PullList.Data\PullList.Data.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\publishers\*.json" LogicalName="publishers/%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

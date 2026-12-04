@@ -1,0 +1,33 @@
+// New-comic-day periods were set from a month-by-month survey of the GCD dump
+// (Nov 2026). Split eras use one representative day; recorded dates are never
+// moved, only estimates.
+{
+  "format": 1,
+  "id": "marvel",
+  "displayName": "Marvel",
+  "source": "gcd",
+  "gcdPublisherIds": [
+    78,    // Marvel (main record)
+    370,   // Marvel; DC (here because Marvel is named first)
+    824,   // Malibu; Marvel
+    865,   // Image (Wildstorm); Marvel
+    895,   // Crusade; Marvel
+    909,   // Marvel; Crusade
+    1133,  // Marvel; Wizard
+    2806,  // Extreme / Marvel
+    3088,  // Top Cow; Marvel; Wizard
+    3321,  // Top Cow / Marvel
+    3409,  // Marvel; Gareb Shamus Enterprises [Wizard Entertainment]
+    4796,  // Starbright Foundation / Marvel
+    11325, // Lowes; Marvel
+    17811  // Marvel; American Entertainment
+  ],
+  "newComicDays": [
+    { "from": "1939-01-02", "day": null },
+    { "from": "1961-06-26", "day": "Tuesday" },
+    { "from": "1987-12-28", "day": "Thursday" },
+    { "from": "1988-12-26", "day": "Tuesday" },
+    { "from": "1995-07-31", "day": "Thursday" },
+    { "from": "1996-04-29", "day": "Wednesday" }
+  ]
+}
