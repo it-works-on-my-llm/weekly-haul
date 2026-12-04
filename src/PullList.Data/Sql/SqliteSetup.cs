@@ -9,7 +9,7 @@ namespace PullList.Data;
 /// <remarks>
 /// Microsoft.Data.Sqlite.Core doesn't load a native SQLite library by itself:
 /// the chosen bundle has to be initialized first. Open connections through
-/// <see cref="Open"/>, which does that; the SQL helpers also do it before
+/// <see cref="Open(string, bool)"/>, which does that; the SQL helpers also do it before
 /// they run a command.
 /// </remarks>
 public static class SqliteSetup
@@ -45,8 +45,14 @@ public static class SqliteSetup
     public static SqliteConnection Open(string path, bool pooling = true)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        return Open(new SqliteConnectionStringBuilder { DataSource = path, Mode = SqliteOpenMode.ReadWriteCreate, Pooling = pooling });
+    }
+
+    /// <summary>Opens a connection from a connection string the caller prepared, such as one whose data source is a file: URI.</summary>
+    public static SqliteConnection Open(SqliteConnectionStringBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
         EnsureInitialized();
-        var builder = new SqliteConnectionStringBuilder { DataSource = path, Mode = SqliteOpenMode.ReadWriteCreate, Pooling = pooling };
         var connection = new SqliteConnection(builder.ConnectionString);
         try
         {
