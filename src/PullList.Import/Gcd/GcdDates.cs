@@ -37,7 +37,7 @@ public enum GcdDateProblems
 /// </para>
 /// <para>
 /// key_date (YYYY-MM-DD): month 00 or 13 means the cover shows only a year
-/// (13 is GCD's mark for a cover with a season or no month), so the day is
+/// (13 is GCD's month-13 convention, used for annuals), so the day is
 /// ignored. Month 01–12 gives the cover month; a real day also gives the key
 /// date, day 00 doesn't, and an impossible day is malformed.
 /// </para>
