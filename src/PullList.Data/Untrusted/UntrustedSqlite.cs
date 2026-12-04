@@ -61,6 +61,7 @@ public static class UntrustedSqlite
         try
         {
             connection = SqliteSetup.Open(builder);
+            // Open() succeeded, so SQLite has a handle; Handle is only null before opening.
             Harden(connection.Handle!);
             connection.Execute(Sql.Of($"PRAGMA query_only = ON"));
             connection.Execute(Sql.Of($"PRAGMA cell_size_check = ON"));
@@ -115,6 +116,7 @@ public static class UntrustedSqlite
 
     private static void QuickCheck(SqliteConnection connection, CancellationToken cancellationToken)
     {
+        // The connection is open, so SQLite has a handle; Handle is only null before opening.
         sqlite3 db = connection.Handle!;
         List<string> result;
         try
