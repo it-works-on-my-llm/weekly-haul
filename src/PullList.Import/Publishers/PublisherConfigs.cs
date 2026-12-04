@@ -29,6 +29,7 @@ public static class PublisherConfigs
 
     private static readonly string[] TopNames = ["format", "id", "displayName", "source", "gcdPublisherIds", "newComicDays"];
     private static readonly string[] PeriodNames = ["from", "day"];
+    // The self-check expects exactly these ids; add a new shipped config here too, or the self-check fails on purpose.
     private static readonly string[] ShippedIds = ["dc", "marvel"];
 
     /// <summary>Reads and checks <paramref name="files"/>; the configs returned have no mistakes.</summary>
@@ -86,6 +87,7 @@ public static class PublisherConfigs
             .Where(n => n.StartsWith(ResourcePrefix, StringComparison.Ordinal) && n.EndsWith(".json", StringComparison.Ordinal))
             .Order(StringComparer.Ordinal)
             .ToList();
+        // Can't be null: the name comes from this assembly's own resource list.
         var streams = names.Select(n => assembly.GetManifestResourceStream(n)!).ToList();
         try
         {
