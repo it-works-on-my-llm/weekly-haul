@@ -489,6 +489,8 @@ $RECYCLE.BIN/
 *.db-journal
 *.sqlite
 *.sqlite3
+# ...except the frozen user.db test fixtures, which are committed on purpose
+!tests/PullList.Data.Tests/Fixtures/user-db/*.db
 # GCD and wiki dumps
 *.zip
 *.7z
