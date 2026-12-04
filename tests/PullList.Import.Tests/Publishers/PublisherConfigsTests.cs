@@ -43,12 +43,25 @@ public sealed class PublisherConfigsTests
     [InlineData("\"source\": \"gcd\",", "\"source\": \"gcd\",\n  \"colour\": \"red\",", "unknown property \"colour\" on line 6")]
     [InlineData("[101]", "[101,]", "JSON syntax error on line 6")]
     [InlineData("\"format\": 1", "\"format\": \"1\"", "format on line 2 has the wrong type")]
+    [InlineData("\"day\": \"wednesday\" }", "\"day\": \"wednesday\",\n    \"id\": 5 }", "unknown property \"id\" on line 8")]
+    [InlineData("\"source\": \"gcd\",", "\"source\": \"gcd\",\n  \"id\": \"acme\",", "property \"id\" appears more than once on line 6")]
     public void Each_rule_reports_its_message_and_origin(string oldText, string newText, string message)
     {
         var (configs, errors) = Load(("a.json", Change(oldText, newText)));
 
         Assert.Empty(configs);
         Assert.Equal(new PublisherConfigError("a.json", message), Assert.Single(errors));
+    }
+
+    [Theory]
+    [InlineData("[ 1 ]")]
+    [InlineData("null")]
+    public void A_file_that_isnt_an_object_is_refused(string json)
+    {
+        var (configs, errors) = Load(("a.json", json));
+
+        Assert.Empty(configs);
+        Assert.Equal(new PublisherConfigError("a.json", "the file doesn't hold a config object"), Assert.Single(errors));
     }
 
     [Fact]

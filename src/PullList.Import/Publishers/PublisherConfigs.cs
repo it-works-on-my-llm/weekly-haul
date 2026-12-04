@@ -26,7 +26,8 @@ public static class PublisherConfigs
 
     private const int MaxDisplayName = 100;
 
-    private static readonly string[] KnownNames = ["format", "id", "displayName", "source", "gcdPublisherIds", "newComicDays", "from", "day"];
+    private static readonly string[] TopNames = ["format", "id", "displayName", "source", "gcdPublisherIds", "newComicDays"];
+    private static readonly string[] PeriodNames = ["from", "day"];
 
     /// <summary>Reads and checks <paramref name="files"/>; the configs returned have no mistakes.</summary>
     public static (IReadOnlyList<PublisherConfig> Configs, IReadOnlyList<PublisherConfigError> Errors) Load(IEnumerable<(string Origin, Stream Json)> files)
@@ -87,10 +88,25 @@ public static class PublisherConfigs
         ConfigFile? file;
         try
         {
-            // The reader alone finds syntax errors; the serializer then finds shape errors.
+            // The reader alone finds syntax errors and repeated names (the serializer
+            // refuses those too, but can't say which name); the serializer then finds shape errors.
             var reader = new Utf8JsonReader(bytes, new JsonReaderOptions { CommentHandling = JsonCommentHandling.Skip });
+            var names = new Stack<HashSet<string>>();
             while (reader.Read())
             {
+                if (reader.TokenType == JsonTokenType.StartObject)
+                {
+                    names.Push([]);
+                }
+                else if (reader.TokenType == JsonTokenType.EndObject)
+                {
+                    names.Pop();
+                }
+                else if (reader.TokenType == JsonTokenType.PropertyName && !names.Peek().Add(reader.GetString()!))
+                {
+                    int line = bytes.AsSpan(0, (int)reader.TokenStartIndex).Count((byte)'\n') + 1;
+                    return Fail(problems, $"property \"{reader.GetString()}\" appears more than once on line {line}");
+                }
             }
         }
         catch (JsonException ex)
@@ -105,12 +121,19 @@ public static class PublisherConfigs
         }
         catch (JsonException ex)
         {
+            // The path ends at the property that failed; its parent says which names are allowed there.
             string path = ex.Path ?? "$";
-            string name = path[(path.LastIndexOf('.') + 1)..].Split('[')[0];
-            problems.Add(KnownNames.Contains(name)
+            int dot = path.LastIndexOf('.');
+            if (dot < 0)
+            {
+                return Fail(problems, "the file doesn't hold a config object");
+            }
+
+            string name = path[(dot + 1)..].Split('[')[0];
+            string[] allowed = path[..dot].Contains('[', StringComparison.Ordinal) ? PeriodNames : TopNames;
+            return Fail(problems, allowed.Contains(name)
                 ? $"{path[2..]} on line {ex.LineNumber + 1} has the wrong type"
                 : $"unknown property \"{name}\" on line {ex.LineNumber + 1}");
-            return null;
         }
 
         return file is null ? Fail(problems, "the file doesn't hold a config object") : Check(file, problems);
@@ -165,6 +188,7 @@ public static class PublisherConfigs
 
         try
         {
+            // Id and Source can't be null here, because the checks above add a problem when they are.
             return new PublisherConfig(file.Id!, displayName, file.Source!, ids.AsReadOnly(), new NewComicDaySchedule(periods));
         }
         catch (ArgumentException ex)
@@ -269,6 +293,7 @@ internal sealed class PeriodFile
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     ReadCommentHandling = JsonCommentHandling.Skip,
-    UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow)]
+    UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+    AllowDuplicateProperties = false)]
 [JsonSerializable(typeof(ConfigFile))]
 internal sealed partial class PublisherConfigJson : JsonSerializerContext;
