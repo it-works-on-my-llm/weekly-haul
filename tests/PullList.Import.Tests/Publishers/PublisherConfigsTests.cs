@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using PullList.Core;
 
@@ -15,6 +16,46 @@ public sealed class PublisherConfigsTests
           "newComicDays": [ { "from": "1990-01-01", "day": "wednesday" } ]
         }
         """;
+
+    [Fact]
+    public void The_shipped_configs_load_with_their_records()
+    {
+        var configs = PublisherConfigs.LoadShipped();
+
+        Assert.Equal(["dc", "marvel"], configs.Select(c => c.Id));
+        Assert.Equal([54L, 647, 674, 2618, 2873, 3707, 4987, 14035, 17792], configs[0].GcdPublisherIds);
+        Assert.Equal([78L, 370, 824, 865, 895, 909, 1133, 2806, 3088, 3321, 3409, 4796, 11325, 17811], configs[1].GcdPublisherIds);
+        Assert.Equal(["DC", "Marvel"], configs.Select(c => c.DisplayName));
+    }
+
+    [Theory]
+    [InlineData("dc", "1950-06-15", null)]
+    [InlineData("dc", "1964-05-14", "Thursday")]
+    [InlineData("dc", "1966-05-12", "Tuesday")]
+    [InlineData("dc", "1990-06-07", "Thursday")]
+    [InlineData("dc", "2020-04-01", "Tuesday")]
+    [InlineData("dc", "2024-07-03", "Wednesday")]
+    [InlineData("marvel", "1955-03-10", null)]
+    [InlineData("marvel", "1988-06-01", "Thursday")]
+    [InlineData("marvel", "1990-01-10", "Tuesday")]
+    [InlineData("marvel", "1995-10-04", "Thursday")]
+    [InlineData("marvel", "1996-05-01", "Wednesday")]
+    public void The_shipped_periods_give_the_surveyed_days(string id, string date, string? day)
+    {
+        var config = PublisherConfigs.LoadShipped().Single(c => c.Id == id);
+        var week = ShopWeek.Containing(DateOnly.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture));
+
+        Assert.Equal(day is null ? null : Enum.Parse<DayOfWeek>(day), config.Schedule.DayFor(week));
+    }
+
+    [Fact]
+    public void The_self_check_step_reports_the_shipped_ids()
+    {
+        using var output = new StringWriter();
+
+        Assert.True(PublisherConfigs.CheckShipped(output));
+        Assert.Equal("ok: publisher configs (dc, marvel)" + Environment.NewLine, output.ToString());
+    }
 
     [Fact]
     public void A_minimal_file_with_comments_loads()
