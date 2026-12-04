@@ -152,7 +152,7 @@ public sealed class UserDatabaseTests : IDisposable
     [InlineData("/tmp/é.db", '/', "file:///tmp/%C3%A9.db")]
     public void File_uris_are_escaped(string path, char separator, string expected)
     {
-        Assert.Equal(expected, UserDatabase.ToFileUri(path, separator));
+        Assert.Equal(expected, SqliteSetup.ToFileUri(path, separator));
     }
 
     [Fact]

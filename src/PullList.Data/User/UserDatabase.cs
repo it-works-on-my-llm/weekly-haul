@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Text;
 using Microsoft.Data.Sqlite;
 
 namespace PullList.Data;
@@ -107,46 +105,10 @@ public static class UserDatabase
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         return new SqliteConnectionStringBuilder
         {
-            DataSource = ToFileUri(Path.GetFullPath(path), Path.DirectorySeparatorChar),
+            DataSource = SqliteSetup.ToFileUri(Path.GetFullPath(path), Path.DirectorySeparatorChar),
             Mode = SqliteOpenMode.ReadWriteCreate,
             Pooling = true,
         };
-    }
-
-    /// <summary>
-    /// Builds a SQLite file: URI for <paramref name="fullPath"/>, percent-encoding
-    /// everything but letters, digits, "-._~", ":" and the path separators.
-    /// </summary>
-    /// <remarks>
-    /// Used for both the user database and the attached releases database.
-    /// SQLite only reads URI parameters such as mode=ro and immutable=1 in
-    /// ATTACH when the main connection was itself opened from a URI. The
-    /// bundled build has no USE_URI, so Microsoft.Data.Sqlite turns URI
-    /// support on only when the data source is a file: URI. Plain-path and URI
-    /// connections to the same file use separate pools.
-    /// </remarks>
-    internal static string ToFileUri(string fullPath, char separator)
-    {
-        string path = separator == '\\' ? fullPath.Replace('\\', '/') : fullPath;
-        if (!path.StartsWith('/'))
-        {
-            path = "/" + path; // C:/x becomes /C:/x
-        }
-
-        var uri = new StringBuilder("file://");
-        foreach (byte b in Encoding.UTF8.GetBytes(path))
-        {
-            if (char.IsAsciiLetterOrDigit((char)b) || b is (byte)'-' or (byte)'.' or (byte)'_' or (byte)'~' or (byte)'/' or (byte)':')
-            {
-                uri.Append((char)b);
-            }
-            else
-            {
-                uri.Append('%').Append(b.ToString("X2", CultureInfo.InvariantCulture));
-            }
-        }
-
-        return uri.ToString();
     }
 
     private static void CheckIdentity(SqliteConnection connection)
@@ -174,7 +136,7 @@ public static class UserDatabase
             connection.Execute(Sql.Of($"DETACH DATABASE rel"));
         }
 
-        string uri = ToFileUri(Path.GetFullPath(releasesPath), Path.DirectorySeparatorChar) + "?mode=ro&immutable=1";
+        string uri = SqliteSetup.ToFileUri(Path.GetFullPath(releasesPath), Path.DirectorySeparatorChar) + "?mode=ro&immutable=1";
         connection.Execute(Sql.Of($"ATTACH DATABASE {uri} AS rel"));
     }
 }
