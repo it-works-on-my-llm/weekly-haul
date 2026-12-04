@@ -39,7 +39,9 @@ public static class MigrationRunner
         Validate(migrations);
         int newest = migrations[^1].Version;
 
-        using var connection = SqliteSetup.Open(databasePath);
+        // Unpooled: this connection turns foreign keys off, and a pooled one would
+        // carry that into the next connection opened on the same file.
+        using var connection = SqliteSetup.Open(databasePath, pooling: false);
         connection.Execute(Sql.Of($"PRAGMA foreign_keys = OFF"));
 
         long current = connection.GetUserVersion();
@@ -127,14 +129,14 @@ public static class MigrationRunner
     }
 
     /// <summary>Copies the database to "&lt;path&gt;.bak-v&lt;version&gt;", replacing an older copy of the same name.</summary>
+    /// <remarks>The backup connection is unpooled, so the file isn't held open afterwards.</remarks>
     private static string Backup(SqliteConnection connection, string databasePath, int version)
     {
         string backupPath = databasePath + ".bak-v" + version.ToString(CultureInfo.InvariantCulture);
         File.Delete(backupPath);
-        using (var backup = SqliteSetup.Open(backupPath))
+        using (var backup = SqliteSetup.Open(backupPath, pooling: false))
         {
             connection.BackupDatabase(backup);
-            SqliteConnection.ClearPool(backup);
         }
 
         return backupPath;

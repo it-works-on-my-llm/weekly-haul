@@ -36,11 +36,17 @@ public static class SqliteSetup
     }
 
     /// <summary>Opens a connection to the SQLite file at <paramref name="path"/>, creating it if needed.</summary>
-    public static SqliteConnection Open(string path)
+    /// <param name="path">The database file.</param>
+    /// <param name="pooling">
+    /// Whether the connection may come from, and go back to, the connection pool.
+    /// An unpooled connection releases the file as soon as it's disposed, and no
+    /// setting changed on it (such as a PRAGMA) can reach another connection.
+    /// </param>
+    public static SqliteConnection Open(string path, bool pooling = true)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         EnsureInitialized();
-        var builder = new SqliteConnectionStringBuilder { DataSource = path, Mode = SqliteOpenMode.ReadWriteCreate };
+        var builder = new SqliteConnectionStringBuilder { DataSource = path, Mode = SqliteOpenMode.ReadWriteCreate, Pooling = pooling };
         var connection = new SqliteConnection(builder.ConnectionString);
         try
         {

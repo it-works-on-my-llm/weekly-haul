@@ -173,6 +173,27 @@ public sealed class MigrationRunnerTests : IDisposable
         AssertBackupIsV1WithOneSeries();
     }
 
+    [Fact]
+    public void Migrating_doesnt_change_foreign_keys_for_later_connections()
+    {
+        long? buildDefault;
+        using (var fresh = SqliteSetup.Open(_db.FilePath, pooling: false))
+        {
+            buildDefault = ForeignKeys(fresh);
+        }
+
+        using (SqliteSetup.Open(_db.FilePath))
+        {
+            // Opened and closed so a pooled connection to this file is waiting in the pool.
+        }
+
+        MigrationRunner.Migrate(_db.FilePath, All);
+
+        // This can only catch a leak if the default is ON, since Migrate turns foreign keys off.
+        using var after = SqliteSetup.Open(_db.FilePath);
+        Assert.Equal(buildDefault, ForeignKeys(after));
+    }
+
     [Theory]
     [InlineData(new int[0])]
     [InlineData(new[] { 1, 3 })]
@@ -208,6 +229,11 @@ public sealed class MigrationRunnerTests : IDisposable
     private static long SeriesCount(SqliteConnection connection)
     {
         return connection.ScalarInt64(Sql.Of($"SELECT count(*) FROM series")) ?? 0;
+    }
+
+    private static long? ForeignKeys(SqliteConnection connection)
+    {
+        return connection.ScalarInt64(Sql.Of($"PRAGMA foreign_keys"));
     }
 
     private static byte[] FileBytes(string path)
