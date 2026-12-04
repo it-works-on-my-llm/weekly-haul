@@ -7,6 +7,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="Fixtures\user-db\*.db" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\PullList.Data\PullList.Data.csproj" />
   </ItemGroup>
 

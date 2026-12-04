@@ -76,6 +76,21 @@ public static class UserDatabase
         }
     }
 
+    /// <summary>
+    /// Brings the user database at <paramref name="path"/> to the newest schema.
+    /// The app calls this once at startup, before any other user.db work.
+    /// </summary>
+    /// <remarks>
+    /// It opens the file through <see cref="Open"/> first, which runs the
+    /// identity check, stamps a new file and switches it to WAL, then runs
+    /// <see cref="UserSchema.Migrations"/>.
+    /// </remarks>
+    public static MigrationResult Upgrade(string path)
+    {
+        Open(path).Dispose();
+        return MigrationRunner.Migrate(path, UserSchema.Migrations);
+    }
+
     /// <summary>Runs PRAGMA optimize, which refreshes the query planner's statistics where needed.</summary>
     /// <remarks>
     /// The app calls this once before it exits (wired in #71). Pooled connections
