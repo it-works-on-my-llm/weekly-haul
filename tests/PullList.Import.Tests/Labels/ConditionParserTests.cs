@@ -40,6 +40,7 @@ public sealed class ConditionParserTests
     [InlineData("""{ "not": { "not": { "fact": "indexed" } } }""", "not(not(fact(Indexed)))")]
     [InlineData("""{ "any": [ { "fact": "indexed" } ] }""", "any(fact(Indexed))")]
     [InlineData("""{ "format": [ "magazine", "magazine" ] }""", "format(Magazine, Magazine)")]
+    [InlineData("""{ "format": [ "graphic-novel" ] }""", "format(GraphicNovel)")]
     public void Small_trees_parse(string json, string expected)
     {
         var (condition, errors) = Try(json);
@@ -73,7 +74,7 @@ public sealed class ConditionParserTests
     [InlineData("""{ "fact": "comic" }""", "when.fact", "unknown fact \"comic\"; use one of: " + Facts)]
     [InlineData("""{ "fact": [ "indexed" ] }""", "when.fact", "unknown fact [ \"indexed\" ]; use one of: " + Facts)]
     [InlineData("""{ "fact": "Indexed" }""", "when.fact", "unknown fact \"Indexed\"; use one of: " + Facts)]
-    [InlineData("""{ "format": [ "graphic-novel" ] }""", "when.format[0]", "unknown format \"graphic-novel\"; use one of: collected-edition, magazine, single-issue")]
+    [InlineData("""{ "format": [ "comic" ] }""", "when.format[0]", "unknown format \"comic\"; use one of: collected-edition, graphic-novel, magazine, single-issue")]
     [InlineData("""{ "format": [ ] }""", "when.format", "must list 1 to 500 names, not 0")]
     [InlineData("""{ "format": "magazine" }""", "when.format", "must be a list of names")]
     [InlineData("""{ "language": [ "EN" ] }""", "when.language[0]", "\"EN\" isn't a language code: use 2 or 3 lowercase letters, such as \"en\"")]

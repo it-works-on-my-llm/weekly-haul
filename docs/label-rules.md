@@ -83,7 +83,7 @@ A `field` condition takes exactly one test:
 
 ### Formats and facts
 
-Format names: `single-issue`, `collected-edition`, `magazine`.
+Format names: `single-issue`, `collected-edition`, `magazine`, `graphic-novel`. Annuals and prestige books count as `single-issue`.
 
 Facts:
 

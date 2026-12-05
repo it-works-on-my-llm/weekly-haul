@@ -58,6 +58,7 @@ public sealed class ConditionTests
     [InlineData("single-issue", Format.SingleIssue)]
     [InlineData("collected-edition", Format.CollectedEdition)]
     [InlineData("magazine", Format.Magazine)]
+    [InlineData("graphic-novel", Format.GraphicNovel)]
     public void Format_names_map(string name, Format expected)
     {
         Assert.Equal(expected, ConditionNames.Formats[name]);

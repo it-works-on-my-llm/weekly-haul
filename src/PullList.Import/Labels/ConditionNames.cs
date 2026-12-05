@@ -99,5 +99,6 @@ public static class ConditionNames
         ["single-issue"] = Format.SingleIssue,
         ["collected-edition"] = Format.CollectedEdition,
         ["magazine"] = Format.Magazine,
+        ["graphic-novel"] = Format.GraphicNovel,
     }.ToFrozenDictionary(StringComparer.Ordinal);
 }
