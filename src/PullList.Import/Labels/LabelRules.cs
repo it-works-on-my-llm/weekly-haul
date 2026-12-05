@@ -32,6 +32,15 @@ public static class LabelRules
     private static readonly string[] LabelNames = ["id", "name", "kind"];
     private static readonly string[] RuleNames = ["id", "label", "description", "when", "unless"];
 
+    private const string ShippedResource = "rules/labels.json";
+    // The self-check expects exactly these label ids, in this order; update the list whenever a shipped label is added.
+    private static readonly string[] ShippedLabelIds =
+    [
+        "promo", "catalog", "store-exclusive", "tie-in", "custom-comic", "reference", "reprint-edition", "duplicate-edition", "kids-magazine", "foreign-arm",
+        "vertigo", "wildstorm", "cmx", "johnny-dc", "americas-best-comics", "elseworlds", "cliffhanger", "homage", "focus", "paradox", "tangent", "minx",
+        "milestone", "zuda", "helix", "marvel-knights", "max", "icon", "ultimate", "tsunami", "m-tech", "epic", "malibu-ultraverse",
+    ];
+
     /// <summary>Reads and checks one rules file; <c>File</c> is null whenever there's any error.</summary>
     /// <param name="origin">Where the file came from, such as its name; copied into every error.</param>
     /// <param name="json">The file's contents.</param>
@@ -42,6 +51,60 @@ public static class LabelRules
         var errors = new Errors();
         var file = Read(json, errors);
         return (errors.Count == 0 ? file : null, errors.Select(e => new LabelRulesError(origin, e.Path, e.Message)).ToList());
+    }
+
+    /// <summary>Loads the label rules file shipped inside the app.</summary>
+    /// <exception cref="InvalidOperationException">The shipped file is missing or has a mistake, which is a bug.</exception>
+    public static LabelRulesFile LoadShipped()
+    {
+        using var stream = typeof(LabelRules).Assembly.GetManifestResourceStream(ShippedResource)
+            ?? throw new InvalidOperationException($"the shipped file {ShippedResource} isn't in the app");
+        var (file, errors) = Load(ShippedResource, stream);
+        if (file is null)
+        {
+            throw new InvalidOperationException("The shipped label rules have mistakes: " + string.Join("; ", errors.Select(e => $"{e.Origin}: {e.Path}: {e.Message}")));
+        }
+
+        return file;
+    }
+
+    /// <summary>
+    /// The published app's self-check step: loads the shipped file and writes
+    /// one line. Returns false, with a "self-check failed" line, instead of throwing.
+    /// </summary>
+    /// <remarks>
+    /// It expects exactly the shipped label ids and no disabled rules, so a label
+    /// dropped from the file fails the check. The rule count is only printed, so
+    /// adding rules doesn't touch the check. Calling this from the app also keeps
+    /// the trimmer from dropping the embedded file.
+    /// </remarks>
+    public static bool CheckShipped(TextWriter output)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+        try
+        {
+            var file = LoadShipped();
+            var ids = file.Labels.Select(l => l.Id.Value).ToList();
+            if (!ids.SequenceEqual(ShippedLabelIds))
+            {
+                string missing = string.Join(", ", ShippedLabelIds.Except(ids, StringComparer.Ordinal));
+                string extra = string.Join(", ", ids.Except(ShippedLabelIds, StringComparer.Ordinal));
+                throw new InvalidOperationException($"expected the {ShippedLabelIds.Length} shipped labels in order but loaded {ids.Count}; missing: {(missing.Length == 0 ? "none" : missing)}; unexpected: {(extra.Length == 0 ? "none" : extra)}.");
+            }
+
+            if (file.Disabled.Count > 0)
+            {
+                throw new InvalidOperationException($"the shipped file disables rules ({string.Join(", ", file.Disabled)}); only user files may.");
+            }
+
+            output.WriteLine($"ok: label rules ({ids.Count} labels, {file.Rules.Count} rules)");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            output.WriteLine($"self-check failed: label rules: {ex.Message}");
+            return false;
+        }
     }
 
     private static LabelRulesFile? Read(Stream json, Errors errors)

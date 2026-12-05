@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="..\..\publishers\*.json" LogicalName="publishers/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\rules\labels.json" LogicalName="rules/labels.json" />
   </ItemGroup>
 
 </Project>
