@@ -2,7 +2,7 @@ using System.Text;
 
 namespace PullList.Import;
 
-/// <summary>Text helpers shared by the label rules loader and, later, the matchers.</summary>
+/// <summary>Text helpers shared by the label rules loader and the matcher.</summary>
 public static class LabelText
 {
     /// <summary>The longest value quoted in an error message before it is cut.</summary>
@@ -43,19 +43,20 @@ public static class LabelText
     }
 
     /// <summary>
-    /// <paramref name="value"/> cut to its first 80 characters and an ellipsis
-    /// (U+2026) when it is longer. A cut never splits a surrogate pair: it moves
-    /// one character earlier instead.
+    /// <paramref name="value"/> cut to its first <paramref name="length"/> characters
+    /// (80 unless given) and an ellipsis (U+2026) when it is longer. A cut never
+    /// splits a surrogate pair: it moves one character earlier instead.
     /// </summary>
-    public static string Shorten(string value)
+    public static string Shorten(string value, int length = MaxQuoted)
     {
         ArgumentNullException.ThrowIfNull(value);
-        if (value.Length <= MaxQuoted)
+        ArgumentOutOfRangeException.ThrowIfLessThan(length, 1);
+        if (value.Length <= length)
         {
             return value;
         }
 
-        int cut = char.IsHighSurrogate(value[MaxQuoted - 1]) ? MaxQuoted - 1 : MaxQuoted;
+        int cut = char.IsHighSurrogate(value[length - 1]) ? length - 1 : length;
         return string.Concat(value.AsSpan(0, cut), "\u2026");
     }
 }
