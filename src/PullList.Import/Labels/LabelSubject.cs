@@ -20,7 +20,9 @@ public sealed class LabelSubject
 
     private readonly string?[] _text;
     private readonly long?[] _ids;
-    private readonly int _facts;
+
+    // One bit per Fact, so at most 64 facts; a test guards the limit.
+    private readonly ulong _facts;
 
     /// <summary>A subject that knows only its format.</summary>
     public LabelSubject(Format format)
@@ -30,7 +32,7 @@ public sealed class LabelSubject
         _ids = new long?[IdCount];
     }
 
-    private LabelSubject(LabelSubject from, string?[] text, long?[] ids, int facts)
+    private LabelSubject(LabelSubject from, string?[] text, long?[] ids, ulong facts)
     {
         Format = from.Format;
         Language = from.Language;
@@ -85,9 +87,9 @@ public sealed class LabelSubject
         return new LabelSubject(this, _text, _ids, _facts | Bit(fact));
     }
 
-    private static int Bit(Fact fact)
+    private static ulong Bit(Fact fact)
     {
-        return 1 << Check((int)fact, FactCount);
+        return 1UL << Check((int)fact, FactCount);
     }
 
     private static int Check(int index, int count)
