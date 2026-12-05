@@ -1,16 +1,25 @@
+using System.Collections.ObjectModel;
 using PullList.Core;
 
 namespace PullList.Import;
 
 /// <summary>
 /// What the importer knows about one item, as the label rules see it: text
-/// fields, GCD ids, format, language and facts. Null means unknown.
+/// fields, GCD ids, format, language and facts. Null text, an empty id list
+/// and a null language mean unknown.
 /// </summary>
 /// <remarks>
+/// <para>
 /// Immutable: each <c>With</c> method returns a new subject and leaves the
 /// old one as it was, and <see cref="Language"/> can only be set while the
 /// subject is created. So a subject can be shared with matchers on any thread.
 /// Copying is cheap, because there are only a few fields of each kind.
+/// </para>
+/// <para>
+/// Each id field holds a set: in the GCD an issue can carry several brand
+/// emblems (<c>gcd_issue_brand_emblem</c>) and a brand can belong to several
+/// brand groups (<c>gcd_brand_emblem_group</c>). Most sets hold one id.
+/// </para>
 /// </remarks>
 public sealed class LabelSubject
 {
@@ -19,7 +28,7 @@ public sealed class LabelSubject
     private static readonly int FactCount = Enum.GetValues<Fact>().Length;
 
     private readonly string?[] _text;
-    private readonly long?[] _ids;
+    private readonly ReadOnlyCollection<long>[] _ids;
 
     // One bit per Fact, so at most 64 facts; a test guards the limit.
     private readonly ulong _facts;
@@ -29,10 +38,10 @@ public sealed class LabelSubject
     {
         Format = format;
         _text = new string?[TextCount];
-        _ids = new long?[IdCount];
+        _ids = [.. Enumerable.Repeat(ReadOnlyCollection<long>.Empty, IdCount)];
     }
 
-    private LabelSubject(LabelSubject from, string?[] text, long?[] ids, ulong facts)
+    private LabelSubject(LabelSubject from, string?[] text, ReadOnlyCollection<long>[] ids, ulong facts)
     {
         Format = from.Format;
         Language = from.Language;
@@ -52,8 +61,8 @@ public sealed class LabelSubject
         return _text[Check((int)field, TextCount)];
     }
 
-    /// <summary>The field's GCD id; null when unknown.</summary>
-    public long? Id(IdField field)
+    /// <summary>The field's GCD ids in the order they were added, without duplicates; empty when unknown.</summary>
+    public IReadOnlyList<long> Ids(IdField field)
     {
         return _ids[Check((int)field, IdCount)];
     }
@@ -73,12 +82,35 @@ public sealed class LabelSubject
         return new LabelSubject(this, copy, _ids, _facts);
     }
 
-    /// <summary>A copy with <paramref name="field"/> set to <paramref name="id"/>; null means unknown.</summary>
-    public LabelSubject WithId(IdField field, long? id)
+    /// <summary>
+    /// A copy with <paramref name="field"/>'s ids replaced by <paramref name="ids"/>,
+    /// keeping their order and dropping repeats; no ids means unknown. Every id must be above 0.
+    /// </summary>
+    public LabelSubject WithIds(IdField field, IEnumerable<long> ids)
     {
-        long?[] copy = [.. _ids];
-        copy[Check((int)field, IdCount)] = id;
+        int index = Check((int)field, IdCount);
+        ArgumentNullException.ThrowIfNull(ids);
+        var set = new List<long>();
+        foreach (long id in ids)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id, nameof(ids));
+
+            // Sets hold one id or a few, so a scan beats hashing.
+            if (!set.Contains(id))
+            {
+                set.Add(id);
+            }
+        }
+
+        ReadOnlyCollection<long>[] copy = [.. _ids];
+        copy[index] = set.Count == 0 ? ReadOnlyCollection<long>.Empty : set.AsReadOnly();
         return new LabelSubject(this, _text, copy, _facts);
+    }
+
+    /// <summary>A copy with <paramref name="id"/> added to <paramref name="field"/>'s ids, unless already there. It must be above 0.</summary>
+    public LabelSubject WithId(IdField field, long id)
+    {
+        return WithIds(field, [.. Ids(field), id]);
     }
 
     /// <summary>A copy with <paramref name="fact"/> true.</summary>

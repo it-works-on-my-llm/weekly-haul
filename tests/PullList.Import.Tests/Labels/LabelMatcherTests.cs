@@ -36,6 +36,16 @@ public sealed class LabelMatcherTests
     }
 
     [Fact]
+    public void Id_evidence_names_the_items_first_listed_id()
+    {
+        var subject = Item.WithIds(IdField.BrandId, [7, 9]);
+
+        var applied = Assert.Single(Matcher(Rule("r1", "a", """{ "field": "brand.id", "in": [ 3, 9, 7 ] }""")).Apply(subject));
+
+        Assert.Equal("brand.id is 7", applied.Evidence);
+    }
+
+    [Fact]
     public void Unless_blocks_a_rule_and_the_next_rule_for_the_label_can_still_apply()
     {
         var matcher = Matcher(
@@ -87,10 +97,10 @@ public sealed class LabelMatcherTests
     public void One_matcher_gives_the_same_answers_on_many_threads()
     {
         var matcher = Matcher(
-            Rule("r1", "a", """{ "field": "brand.id", "in": [ 1, 3 ] }""", unless: """{ "fact": "indexed" }"""),
+            Rule("r1", "a", """{ "field": "brand.id", "in": [ 2, 4 ] }""", unless: """{ "fact": "indexed" }"""),
             Rule("r2", "b", """{ "any": [ { "field": "series.name", "contains": [ "3" ] }, { "fact": "indexed" } ] }"""));
         var subjects = Enumerable.Range(0, 2_000)
-            .Select(i => new LabelSubject(Format.SingleIssue).WithId(IdField.BrandId, i % 5).WithText(TextField.SeriesName, $"Blip {i}"))
+            .Select(i => new LabelSubject(Format.SingleIssue).WithId(IdField.BrandId, (i % 5) + 1).WithText(TextField.SeriesName, $"Blip {i}"))
             .Select((subject, i) => i % 7 == 0 ? subject.WithFact(Fact.Indexed) : subject)
             .ToArray();
         var expected = subjects.Select(matcher.Apply).ToArray();

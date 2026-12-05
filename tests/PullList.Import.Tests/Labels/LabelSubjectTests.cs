@@ -33,7 +33,7 @@ public sealed class LabelSubjectTests
         var subject = new LabelSubject(Format.Magazine);
 
         Assert.All(Enum.GetValues<TextField>(), field => Assert.Null(subject.Text(field)));
-        Assert.All(Enum.GetValues<IdField>(), field => Assert.Null(subject.Id(field)));
+        Assert.All(Enum.GetValues<IdField>(), field => Assert.Empty(subject.Ids(field)));
         Assert.All(Enum.GetValues<Fact>(), fact => Assert.False(subject.Has(fact)));
         Assert.Null(subject.Language);
         Assert.Equal(Format.Magazine, subject.Format);
@@ -48,9 +48,9 @@ public sealed class LabelSubjectTests
             .WithFact(Fact.Indexed)
             .WithFact(Fact.PriceIsFree);
 
-        Assert.Equal(7, subject.Id(IdField.BrandId));
-        Assert.Equal(900_001, subject.Id(IdField.SeriesId));
-        Assert.Null(subject.Id(IdField.PublisherId));
+        Assert.Equal([7], subject.Ids(IdField.BrandId));
+        Assert.Equal([900_001], subject.Ids(IdField.SeriesId));
+        Assert.Empty(subject.Ids(IdField.PublisherId));
         Assert.Equal([Fact.Indexed, Fact.PriceIsFree], Enum.GetValues<Fact>().Where(subject.Has));
         Assert.Equal(new LanguageCode("fr"), subject.Language);
         Assert.Equal(Format.CollectedEdition, subject.Format);
@@ -66,11 +66,11 @@ public sealed class LabelSubjectTests
         var changed = built
             .WithText(TextField.SeriesName, "Other")
             .WithText(TextField.IssueTitle, "New")
-            .WithId(IdField.BrandId, 8)
+            .WithIds(IdField.BrandId, [8])
             .WithFact(Fact.Indexed);
 
-        Assert.Equal(("zorbo", null, 7L, false), (built.Text(TextField.SeriesName), built.Text(TextField.IssueTitle), built.Id(IdField.BrandId), built.Has(Fact.Indexed)));
-        Assert.Equal(("other", "new", 8L, true), (changed.Text(TextField.SeriesName), changed.Text(TextField.IssueTitle), changed.Id(IdField.BrandId), changed.Has(Fact.Indexed)));
+        Assert.Equal(("zorbo", null, 7L, false), (built.Text(TextField.SeriesName), built.Text(TextField.IssueTitle), built.Ids(IdField.BrandId).Single(), built.Has(Fact.Indexed)));
+        Assert.Equal(("other", "new", 8L, true), (changed.Text(TextField.SeriesName), changed.Text(TextField.IssueTitle), changed.Ids(IdField.BrandId).Single(), changed.Has(Fact.Indexed)));
         Assert.Equal(new LanguageCode("en"), changed.Language);
     }
 
@@ -91,5 +91,31 @@ public sealed class LabelSubjectTests
         int count = Enum.GetValues<Fact>().Length;
 
         Assert.True(count <= Limit, $"Fact has {count} members, but LabelSubject stores facts in {Limit} bits; grow the storage before adding more.");
+    }
+
+    [Fact]
+    public void Ids_form_a_set_in_the_order_added()
+    {
+        var subject = new LabelSubject(Format.SingleIssue)
+            .WithId(IdField.BrandId, 9)
+            .WithId(IdField.BrandId, 7)
+            .WithId(IdField.BrandId, 9);
+
+        Assert.Equal([9, 7], subject.Ids(IdField.BrandId));
+        Assert.Equal([5, 3], subject.WithIds(IdField.BrandId, [5, 3, 5]).Ids(IdField.BrandId));
+        Assert.Empty(subject.WithIds(IdField.BrandId, []).Ids(IdField.BrandId));
+        Assert.Empty(subject.Ids(IdField.BrandGroupId));
+        Assert.Equal([9, 7], subject.Ids(IdField.BrandId));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Ids_must_be_above_zero(long id)
+    {
+        var subject = new LabelSubject(Format.SingleIssue);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => subject.WithId(IdField.BrandId, id));
+        Assert.Throws<ArgumentOutOfRangeException>(() => subject.WithIds(IdField.BrandId, [4, id]));
     }
 }

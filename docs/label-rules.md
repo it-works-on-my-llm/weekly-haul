@@ -71,7 +71,7 @@ A `field` condition takes exactly one test:
 - `contains`: the field contains one of them;
 - `startsWith`: the field starts with one of them;
 - `matches`: the field matches one pattern (a single string, not a list);
-- `in`: an id field is one of the listed GCD ids (whole numbers).
+- `in`: an id field: the item has one of the listed GCD ids (whole numbers above 0). An issue can have several brands and brand groups.
 
 `equals`, `contains`, `startsWith` and `matches` work on **text fields**:
 
@@ -80,6 +80,8 @@ A `field` condition takes exactly one test:
 `in` works on **id fields**:
 
 `issue.id`, `series.id`, `publisher.id`, `brand.id`, `brand-group.id`, `indicia-publisher.id`
+
+When an item has several ids for a field, `in` holds if any of them is listed, so `not` around it holds only when none of them is.
 
 ### Formats and facts
 

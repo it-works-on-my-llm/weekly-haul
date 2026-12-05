@@ -12,7 +12,7 @@ namespace PullList.Import;
 /// <remarks>
 /// <list type="bullet">
 /// <item>Text: <c>series.name is "x"</c>, <c>contains "x"</c>, <c>starts with "x"</c>, with the value that matched; <c>matches /p/</c>.</item>
-/// <item>Ids, format and language give the item's own value: <c>brand.id is 7</c>, <c>format is magazine</c>, <c>language is en</c>.</item>
+/// <item>Ids, format and language give the item's own value: <c>brand.id is 7</c> (the item's first id that the rule lists), <c>format is magazine</c>, <c>language is en</c>.</item>
 /// <item>A fact: <c>fact indexed</c>.</item>
 /// <item><c>all</c> joins its parts with "; ", and <c>any</c> gives the first part that matched.</item>
 /// <item><c>not</c> describes the rule's inner condition, since the item didn't match it:
@@ -66,7 +66,9 @@ internal static class LabelEvidence
                 text.Append(TextNames[textCondition.Field]).Append(' ').Append(Operator(textCondition.Operator)).Append(" \"").Append(value).Append('"');
                 break;
             case IdCondition id:
-                text.Append(IdNames[id.Field]).Append(" is ").Append(subject.Id(id.Field)?.ToString(CultureInfo.InvariantCulture));
+                // The item's order decides which listed id is named, not the rule's.
+                long matched = subject.Ids(id.Field).First(candidate => id.Ids.Contains(candidate));
+                text.Append(IdNames[id.Field]).Append(" is ").Append(matched.ToString(CultureInfo.InvariantCulture));
                 break;
             case FormatCondition:
                 text.Append("format is ").Append(FormatNames[subject.Format]);
