@@ -10,7 +10,8 @@ namespace PullList.Data;
 /// <remarks>
 /// Rows are turned into objects by a mapping function the caller writes, so
 /// no reflection is involved and the code stays safe under Native AOT. Every
-/// command and reader is disposed before the method returns.
+/// command and reader is disposed before the method returns, except in
+/// <see cref="QueryEach"/>, which disposes them when enumeration ends.
 /// </remarks>
 public static class SqliteConnectionExtensions
 {
@@ -39,6 +40,28 @@ public static class SqliteConnectionExtensions
         return rows;
     }
 
+    /// <summary>Runs a query and maps its rows one at a time, as the caller enumerates them.</summary>
+    /// <remarks>
+    /// Nothing runs until enumeration starts, and each enumeration runs the query again.
+    /// The command and reader are disposed when enumeration ends, including when the
+    /// caller stops early or <paramref name="map"/> throws. <paramref name="cancellationToken"/>
+    /// is checked before each row, and a cancelled read throws <see cref="OperationCanceledException"/>.
+    /// The reader holds the connection's statement open until then, so finish or stop
+    /// enumerating before changing the tables it reads.
+    /// </remarks>
+    public static IEnumerable<T> QueryEach<T>(
+        this SqliteConnection connection,
+        SqlStatement statement,
+        Func<SqliteDataReader, T> map,
+        SqliteTransaction? transaction = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(connection);
+        ArgumentNullException.ThrowIfNull(statement);
+        ArgumentNullException.ThrowIfNull(map);
+        return Rows(connection, statement, map, transaction, cancellationToken);
+    }
+
     /// <summary>Runs a query that returns at most one row: the mapped row, or default when there is none.</summary>
     /// <exception cref="InvalidOperationException">The query returned more than one row.</exception>
     public static T? QuerySingleOrDefault<T>(this SqliteConnection connection, SqlStatement statement, Func<SqliteDataReader, T> map, SqliteTransaction? transaction = null)
@@ -58,6 +81,23 @@ public static class SqliteConnectionExtensions
         }
 
         return row;
+    }
+
+    // The iterator behind QueryEach: the using statements run when enumeration ends or is abandoned.
+    private static IEnumerable<T> Rows<T>(SqliteConnection connection, SqlStatement statement, Func<SqliteDataReader, T> map, SqliteTransaction? transaction, CancellationToken cancellationToken)
+    {
+        using var command = CreateCommand(connection, statement, transaction);
+        using var reader = command.ExecuteReader();
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!reader.Read())
+            {
+                yield break;
+            }
+
+            yield return map(reader);
+        }
     }
 
     /// <summary>Runs a query and returns the first column of the first row as an integer, or null.</summary>
