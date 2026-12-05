@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using PullList.Core;
 
 namespace PullList.Import;
@@ -16,6 +17,14 @@ internal static class ConditionParser
     public const int MaxDepth = 16;
     public const int MaxItems = 100;
     public const int MaxStrings = 500;
+    public const int MaxStringLength = 500;
+    public const int MaxIds = 10_000;
+
+    /// <summary>
+    /// How every pattern is compiled. NonBacktracking runs in time linear in the
+    /// text, so no pattern in a rules file can hang an import.
+    /// </summary>
+    public const RegexOptions PatternOptions = RegexOptions.NonBacktracking | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
 
     // Each name, with the shape it starts; "field" and the five operators make one shape together.
     private static readonly string[] Shapes = ["all", "any", "not", "field", "format", "language", "fact"];
@@ -81,8 +90,7 @@ internal static class ConditionParser
             "format" => Names(value, at, errors, ConditionNames.Formats, "format") is { } formats ? new FormatCondition(formats) : null,
             "language" => Languages(value, at, errors) is { } languages ? new LanguageCondition(languages) : null,
             "fact" => Name(value, at, errors, ConditionNames.Facts, "fact") is Fact fact ? new FactCondition(fact) : null,
-            // Field conditions are recognized here so they aren't "unknown", but not parsed yet.
-            _ => Refuse(path, errors, "field conditions come in the next change"),
+            _ => FieldCondition(props, path, operators, errors),
         };
         return errors.Count == before ? result : null;
     }
@@ -106,6 +114,158 @@ internal static class ConditionParser
         }
 
         return items.Count == i ? items : null;
+    }
+
+    private static Condition? FieldCondition(Dictionary<string, JsonElement> props, string path, string[] operators, List<(string Path, string Message)> errors)
+    {
+        if (operators.Length != 1)
+        {
+            errors.Add((path, operators.Length == 0
+                ? "\"field\" needs one operator: equals, contains, startsWith, matches or in"
+                : $"use one operator per condition, but this one has {string.Join(" and ", operators)}"));
+            return null;
+        }
+
+        string op = operators[0];
+        string at = $"{path}.{op}";
+        string fieldPath = $"{path}.field";
+        if (props["field"].ValueKind != JsonValueKind.String)
+        {
+            errors.Add((fieldPath, "field must be a string that names a field"));
+            return null;
+        }
+
+        // GetString can't give null here: the value kind was just checked to be String.
+        string field = props["field"].GetString()!;
+        bool isText = ConditionNames.TextFields.TryGetValue(field, out var textField);
+        bool isId = ConditionNames.IdFields.TryGetValue(field, out var idField);
+        if (op == "in")
+        {
+            if (!isId)
+            {
+                errors.Add((fieldPath, isText
+                    ? $"\"in\" needs an id field such as series.id, not the text field \"{field}\""
+                    : $"unknown field \"{LabelText.Shorten(field)}\"; id fields are: {Keys(ConditionNames.IdFields)}"));
+                return null;
+            }
+
+            return Ids(props[op], at, errors) is { } ids ? new IdCondition(idField, ids) : null;
+        }
+
+        if (!isText)
+        {
+            errors.Add((fieldPath, isId
+                ? $"\"{op}\" needs a text field such as series.name, not the id field \"{field}\""
+                : $"unknown field \"{LabelText.Shorten(field)}\"; text fields are: {Keys(ConditionNames.TextFields)}"));
+            return null;
+        }
+
+        if (op == "matches")
+        {
+            return Pattern(props[op], at, errors) is { } regex ? new TextCondition(textField, TextOperator.Matches, [], regex) : null;
+        }
+
+        return Strings(props[op], at, errors) is { } values ? new TextCondition(textField, ConditionNames.ListOperators[op], values, null) : null;
+    }
+
+    private static List<string>? Strings(JsonElement value, string path, List<(string Path, string Message)> errors)
+    {
+        if (!IsList(value, path, errors, MaxStrings, "strings"))
+        {
+            return null;
+        }
+
+        var strings = new List<string>();
+        int i = 0;
+        foreach (var element in value.EnumerateArray())
+        {
+            string at = $"{path}[{i++}]";
+            string? text = element.ValueKind == JsonValueKind.String ? element.GetString() : null;
+            if (text is null)
+            {
+                errors.Add((at, "must be a string"));
+            }
+            else if (text.Length is 0 or > MaxStringLength)
+            {
+                errors.Add((at, $"must be 1 to {MaxStringLength} characters, not {text.Length}"));
+            }
+            else if (LabelText.Normalize(text).Length == 0)
+            {
+                // Checked here so the mistake gets a path; TextCondition would only throw.
+                errors.Add((at, "must not be blank"));
+            }
+            else
+            {
+                strings.Add(text);
+            }
+        }
+
+        return strings.Count == i ? strings : null;
+    }
+
+    private static List<long>? Ids(JsonElement value, string path, List<(string Path, string Message)> errors)
+    {
+        if (!IsList(value, path, errors, MaxIds, "ids"))
+        {
+            return null;
+        }
+
+        var ids = new List<long>();
+        int i = 0;
+        foreach (var element in value.EnumerateArray())
+        {
+            // TryGetInt64 refuses fractions, exponents and numbers past long.
+            if (element.ValueKind == JsonValueKind.Number && element.TryGetInt64(out long id) && id > 0)
+            {
+                ids.Add(id);
+            }
+            else
+            {
+                errors.Add(($"{path}[{i}]", $"{LabelText.Shorten(element.GetRawText())} isn't an id: use a whole number from 1 to {long.MaxValue}"));
+            }
+
+            i++;
+        }
+
+        return ids.Count == i ? ids : null;
+    }
+
+    private static Regex? Pattern(JsonElement value, string path, List<(string Path, string Message)> errors)
+    {
+        if (value.ValueKind != JsonValueKind.String)
+        {
+            errors.Add((path, "must be one pattern in a string"));
+            return null;
+        }
+
+        // GetString can't give null here: the value kind was just checked to be String.
+        string pattern = value.GetString()!;
+        if (pattern.Length is 0 or > MaxStringLength)
+        {
+            errors.Add((path, $"the pattern must be 1 to {MaxStringLength} characters, not {pattern.Length}"));
+            return null;
+        }
+
+        try
+        {
+            return new Regex(pattern, PatternOptions);
+        }
+        catch (ArgumentException ex)
+        {
+            string reason = ex is RegexParseException parse ? $"{parse.Error} at character {parse.Offset}" : LabelText.Shorten(ex.Message);
+            errors.Add((path, $"pattern can't be used: {reason}"));
+        }
+        catch (NotSupportedException)
+        {
+            errors.Add((path, "pattern can't be used: it needs backtracking (backreferences, lookarounds, atomic groups and similar)"));
+        }
+
+        return null;
+    }
+
+    private static string Keys<T>(IReadOnlyDictionary<string, T> names)
+    {
+        return string.Join(", ", names.Keys.Order(StringComparer.Ordinal));
     }
 
     private static List<LanguageCode>? Languages(JsonElement value, string path, List<(string Path, string Message)> errors)
@@ -159,18 +319,13 @@ internal static class ConditionParser
     private static T? Name<T>(JsonElement value, string path, List<(string Path, string Message)> errors, IReadOnlyDictionary<string, T> names, string what)
         where T : struct
     {
+        // GetString can't give null here: the value kind was just checked to be String.
         if (value.ValueKind == JsonValueKind.String && names.TryGetValue(value.GetString()!, out T item))
         {
             return item;
         }
 
-        errors.Add((path, $"unknown {what} {LabelText.Shorten(value.GetRawText())}; use one of: {string.Join(", ", names.Keys.Order(StringComparer.Ordinal))}"));
-        return null;
-    }
-
-    private static Condition? Refuse(string path, List<(string Path, string Message)> errors, string message)
-    {
-        errors.Add((path, message));
+        errors.Add((path, $"unknown {what} {LabelText.Shorten(value.GetRawText())}; use one of: {Keys(names)}"));
         return null;
     }
 
