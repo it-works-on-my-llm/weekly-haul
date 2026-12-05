@@ -138,7 +138,7 @@ public static class PublisherConfigs
     private static PublisherConfig? Read(Stream json, List<string> problems)
     {
         ArgumentNullException.ThrowIfNull(json);
-        byte[]? bytes = ReadCapped(json);
+        byte[]? bytes = StreamInput.ReadCapped(json, MaxBytes);
         if (bytes is null)
         {
             problems.Add("the file is over 1 MiB, so it wasn't read");
@@ -306,23 +306,6 @@ public static class PublisherConfigs
     {
         problems.Add(message);
         return null;
-    }
-
-    private static byte[]? ReadCapped(Stream json)
-    {
-        using var buffer = new MemoryStream();
-        byte[] chunk = new byte[81920];
-        int read;
-        while ((read = json.Read(chunk, 0, chunk.Length)) > 0)
-        {
-            buffer.Write(chunk, 0, read);
-            if (buffer.Length > MaxBytes)
-            {
-                return null;
-            }
-        }
-
-        return buffer.ToArray();
     }
 }
 
