@@ -1,0 +1,44 @@
+// Label definitions for the importer. Rules that apply these labels arrive in
+// later changes. Users will add their own rules in a separate file (planned).
+{
+  "format": 1,
+  "labels": [
+    // Content labels
+    { "id": "promo",                "name": "Promo or giveaway",               "kind": "content" },
+    { "id": "catalog",              "name": "Catalog",                         "kind": "content" },
+    { "id": "store-exclusive",      "name": "Store or subscription exclusive", "kind": "content" },
+    { "id": "tie-in",               "name": "Toy, food or product tie-in",     "kind": "content" },
+    { "id": "custom-comic",         "name": "Custom comic",                    "kind": "content" },
+    { "id": "reference",            "name": "Reference or non-story",          "kind": "content" },
+    { "id": "reprint-edition",      "name": "Reprint edition",                 "kind": "content" },
+    { "id": "duplicate-edition",    "name": "Duplicate edition",               "kind": "content" },
+    { "id": "kids-magazine",        "name": "Kids' magazine",                  "kind": "content" },
+    { "id": "foreign-arm",          "name": "Foreign arm",                     "kind": "content" },
+    // Imprint labels
+    { "id": "vertigo",              "name": "Vertigo",                         "kind": "imprint" },
+    { "id": "wildstorm",            "name": "WildStorm",                       "kind": "imprint" },
+    { "id": "cmx",                  "name": "CMX",                             "kind": "imprint" },
+    { "id": "johnny-dc",            "name": "Johnny DC",                       "kind": "imprint" },
+    { "id": "americas-best-comics", "name": "America's Best Comics",           "kind": "imprint" },
+    { "id": "elseworlds",           "name": "Elseworlds",                      "kind": "imprint" },
+    { "id": "cliffhanger",          "name": "Cliffhanger",                     "kind": "imprint" },
+    { "id": "homage",               "name": "Homage",                          "kind": "imprint" },
+    { "id": "focus",                "name": "Focus",                           "kind": "imprint" },
+    { "id": "paradox",              "name": "Paradox",                         "kind": "imprint" },
+    { "id": "tangent",              "name": "Tangent",                         "kind": "imprint" },
+    { "id": "minx",                 "name": "Minx",                            "kind": "imprint" },
+    { "id": "milestone",            "name": "Milestone",                       "kind": "imprint" },
+    { "id": "zuda",                 "name": "Zuda",                            "kind": "imprint" },
+    { "id": "helix",                "name": "Helix",                           "kind": "imprint" },
+    { "id": "marvel-knights",       "name": "Marvel Knights",                  "kind": "imprint" },
+    { "id": "max",                  "name": "MAX",                             "kind": "imprint" },
+    { "id": "icon",                 "name": "Icon",                            "kind": "imprint" },
+    { "id": "ultimate",             "name": "Ultimate",                        "kind": "imprint" },
+    { "id": "tsunami",              "name": "Tsunami",                         "kind": "imprint" },
+    { "id": "m-tech",               "name": "M-Tech",                          "kind": "imprint" },
+    { "id": "epic",                 "name": "Epic",                            "kind": "imprint" },
+    { "id": "malibu-ultraverse",    "name": "Malibu/Ultraverse",               "kind": "imprint" }
+  ],
+  "rules": [],
+  "disable": []
+}

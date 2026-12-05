@@ -74,4 +74,5 @@ AI-assisted contributions are welcome for accepted issues, on two conditions:
 
 - The [wiki](https://github.com/it-works-on-my-llm/weekly-haul/wiki) explains where the data comes from, how release dates are worked out and how shelf profiles work.
 - The [README](README.md) covers what the app does.
+- [Writing label rules](docs/label-rules.md) explains the label rules file format, for anyone writing their own rules.
 - [SUPPORT.md](SUPPORT.md) lists where to get help.
