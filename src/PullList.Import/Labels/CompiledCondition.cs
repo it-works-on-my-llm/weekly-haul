@@ -20,6 +20,9 @@ internal abstract class CompiledCondition
     {
     }
 
+    /// <summary>The rule condition this was compiled from; null only for nodes made directly, as tests do.</summary>
+    internal Condition? Source { get; private init; }
+
     /// <summary>Whether the condition holds for <paramref name="subject"/>.</summary>
     public abstract bool Matches(LabelSubject subject);
 
@@ -29,23 +32,37 @@ internal abstract class CompiledCondition
         ArgumentNullException.ThrowIfNull(condition);
         return condition switch
         {
-            AllOf all => new All([.. all.Items.Select(Compile)]),
-            AnyOf any => new Any([.. any.Items.Select(Compile)]),
-            Not not => new Negation(Compile(not.Item)),
-            TextCondition { Pattern: { } pattern } text => new TextPattern(text.Field, pattern),
-            TextCondition text => new TextValues(text.Field, text.Operator, [.. text.Values]),
-            IdCondition id => new IdSet(id.Field, id.Ids.ToFrozenSet()),
-            FormatCondition format => new FormatSet(format.Formats.ToFrozenSet()),
-            LanguageCondition language => new LanguageSet(language.Languages.ToFrozenSet()),
-            FactCondition fact => new FactCheck(fact.Fact),
+            AllOf all => new All([.. all.Items.Select(Compile)]) { Source = all },
+            AnyOf any => new Any([.. any.Items.Select(Compile)]) { Source = any },
+            Not not => new Negation(Compile(not.Item)) { Source = not },
+            TextCondition { Pattern: { } pattern } text => new TextPattern(text.Field, pattern) { Source = text },
+            TextCondition text => new TextValues(text.Field, text.Operator, [.. text.Values]) { Source = text },
+            IdCondition id => new IdSet(id.Field, id.Ids.ToFrozenSet()) { Source = id },
+            FormatCondition format => new FormatSet(format.Formats.ToFrozenSet()) { Source = format },
+            LanguageCondition language => new LanguageSet(language.Languages.ToFrozenSet()) { Source = language },
+            FactCondition fact => new FactCheck(fact.Fact) { Source = fact },
             // The set of condition kinds is closed (see Condition), so this is a bug.
             _ => throw new ArgumentException("Unknown condition kind.", nameof(condition)),
+        };
+    }
+
+    /// <summary>Whether normalized <paramref name="text"/> passes a list operator's test against one normalized <paramref name="value"/>.</summary>
+    internal static bool TextHit(TextOperator op, string text, string value)
+    {
+        return op switch
+        {
+            TextOperator.Equal => string.Equals(text, value, StringComparison.Ordinal),
+            TextOperator.Contains => text.Contains(value, StringComparison.Ordinal),
+            TextOperator.StartsWith => text.StartsWith(value, StringComparison.Ordinal),
+            _ => throw new ArgumentOutOfRangeException(nameof(op), op, "A pattern operator never reaches here."),
         };
     }
 
     /// <summary>Every item holds; stops at the first that doesn't.</summary>
     internal sealed class All(CompiledCondition[] items) : CompiledCondition
     {
+        internal IReadOnlyList<CompiledCondition> Items => items;
+
         public override bool Matches(LabelSubject subject)
         {
             foreach (var item in items)
@@ -63,6 +80,8 @@ internal abstract class CompiledCondition
     /// <summary>At least one item holds; stops at the first that does.</summary>
     internal sealed class Any(CompiledCondition[] items) : CompiledCondition
     {
+        internal IReadOnlyList<CompiledCondition> Items => items;
+
         public override bool Matches(LabelSubject subject)
         {
             foreach (var item in items)
@@ -94,13 +113,7 @@ internal abstract class CompiledCondition
 
             foreach (string value in values)
             {
-                bool hit = op switch
-                {
-                    TextOperator.Equal => string.Equals(text, value, StringComparison.Ordinal),
-                    TextOperator.Contains => text.Contains(value, StringComparison.Ordinal),
-                    _ => text.StartsWith(value, StringComparison.Ordinal),
-                };
-                if (hit)
+                if (TextHit(op, text, value))
                 {
                     return true;
                 }

@@ -38,4 +38,16 @@ public sealed class LabelTextTests
         // The pair ends exactly at the cut, so it stays.
         Assert.Equal(new string('a', 78) + face + "\u2026", LabelText.Shorten(new string('a', 78) + face + "zz"));
     }
+
+    [Fact]
+    public void Shorten_takes_a_length()
+    {
+        string face = char.ConvertFromUtf32(0x1F600);
+
+        Assert.Equal("abc", LabelText.Shorten("abc", 3));
+        Assert.Equal("abc\u2026", LabelText.Shorten("abcd", 3));
+        Assert.Equal("a\u2026", LabelText.Shorten("a" + face, 2));
+        Assert.Equal(new string('a', 300) + "\u2026", LabelText.Shorten(new string('a', 301), 300));
+        Assert.Throws<ArgumentOutOfRangeException>(() => LabelText.Shorten("abc", 0));
+    }
 }
