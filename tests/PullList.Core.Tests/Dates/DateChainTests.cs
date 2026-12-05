@@ -150,6 +150,63 @@ public sealed class DateChainTests
         Assert.Throws<ArgumentException>(() => DateChain.Resolve(Single() with { GcdOnSale = OtherNearDate, YearSpreadIndex = 1 }, Schedule));
     }
 
+    // Graphic novels follow the collected-edition rules (decision #95); each case runs for both formats.
+    private static DateFacts Book(Format format, CoverDate? cover = null)
+    {
+        return new DateFacts { Format = format, CoverDate = cover ?? March1999 };
+    }
+
+    [Theory]
+    [InlineData(Format.CollectedEdition)]
+    [InlineData(Format.GraphicNovel)]
+    public void Books_use_the_gcd_key_date(Format format)
+    {
+        // Fri Mar 18 2005, kept as is.
+        AssertDate(Book(format, new CoverDate(2005, 4)) with { GcdKeyDate = new DateOnly(2005, 3, 18) }, new DateOnly(2005, 3, 18), DateSource.GcdKeyDate, DateConfidence.Estimated);
+    }
+
+    [Theory]
+    [InlineData(Format.CollectedEdition)]
+    [InlineData(Format.GraphicNovel)]
+    public void Books_with_no_key_date_use_the_middle_of_the_cover_month(Format format)
+    {
+        // Sat Jun 15 1996 -> Wed Jun 12.
+        AssertDate(Book(format, new CoverDate(1996, 6)), new DateOnly(1996, 6, 12), DateSource.CoverMonth, DateConfidence.Estimated);
+    }
+
+    [Theory]
+    [InlineData(Format.CollectedEdition)]
+    [InlineData(Format.GraphicNovel)]
+    public void Books_never_use_the_per_series_or_flat_rules(Format format)
+    {
+        var withOffset = DateChain.Resolve(Book(format, new CoverDate(1996, 6)) with { SeriesMedianOffset = -60 }, Schedule);
+        var withKeyDate = DateChain.Resolve(Book(format) with { SeriesMedianOffset = -60, GcdKeyDate = new DateOnly(1999, 1, 20) }, Schedule);
+
+        Assert.Equal(new OnSaleDate(new DateOnly(1996, 6, 12), DateSource.CoverMonth), withOffset!.Date);
+        Assert.Equal(new OnSaleDate(new DateOnly(1999, 1, 20), DateSource.GcdKeyDate), withKeyDate!.Date);
+        Assert.DoesNotContain(withOffset.Date.Source, (DateSource[])[DateSource.PerSeriesRule, DateSource.FlatRule]);
+        Assert.DoesNotContain(withKeyDate.Date.Source, (DateSource[])[DateSource.PerSeriesRule, DateSource.FlatRule]);
+    }
+
+    [Theory]
+    [InlineData(Format.CollectedEdition)]
+    [InlineData(Format.GraphicNovel)]
+    public void Books_take_an_exact_wiki_date_only_as_uncertain(Format format)
+    {
+        AssertDate(Book(format) with { WikiExact = NearDate }, NearDate, DateSource.MarvelDatabaseFallback, DateConfidence.Uncertain);
+        AssertDate(Book(format) with { GcdOnSale = OtherNearDate, GcdOnSaleUncertain = true, WikiExact = NearDate }, OtherNearDate, DateSource.GcdUncertain, DateConfidence.Uncertain);
+    }
+
+    [Theory]
+    [InlineData(Format.CollectedEdition)]
+    [InlineData(Format.GraphicNovel)]
+    public void Books_keep_a_firm_gcd_date(Format format)
+    {
+        AssertDate(Book(format) with { GcdOnSale = OtherNearDate, WikiExact = NearDate }, OtherNearDate, DateSource.GcdFirm, DateConfidence.Firm);
+        // No typo override for books: a far firm date still wins over a near exact wiki date.
+        AssertDate(Book(format) with { GcdOnSale = FarDate, WikiExact = NearDate }, FarDate, DateSource.GcdFirm, DateConfidence.Firm);
+    }
+
     [Fact]
     public void Nothing_known_gives_no_date()
     {

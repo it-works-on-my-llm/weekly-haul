@@ -14,6 +14,11 @@ namespace PullList.Core;
 /// the year when only the year is known.
 /// </para>
 /// <para>
+/// Graphic novels follow the collected-edition rules everywhere (decision #95):
+/// key dates and cover months for estimates, Marvel Database matches as
+/// uncertain, and never the per-series or flat rules.
+/// </para>
+/// <para>
 /// Recorded dates are used as they are; only estimates are moved to their
 /// week's new-comic day. A Marvel Database date counts only when it is within
 /// 183 days of the cover month, if that is known. A firm GCD date far from the
@@ -37,7 +42,7 @@ public static class DateChain
             throw new ArgumentException("Set both the year-spread index and count, or neither.", nameof(facts));
         }
 
-        bool collected = facts.Format == Format.CollectedEdition;
+        bool collected = UsesTradeRules(facts.Format);
         CoverDate? cover = facts.CoverDate;
 
         if (facts.GcdOnSale is DateOnly firm && !facts.GcdOnSaleUncertain)
@@ -96,6 +101,12 @@ public static class DateChain
         }
 
         return null;
+    }
+
+    // Collected editions and graphic novels share the book rules (decision #95).
+    private static bool UsesTradeRules(Format format)
+    {
+        return format is Format.CollectedEdition or Format.GraphicNovel;
     }
 
     private static DateResolution Found(DateOnly date, DateSource source)
