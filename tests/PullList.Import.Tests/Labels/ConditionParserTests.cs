@@ -85,7 +85,6 @@ public sealed class ConditionParserTests
     [InlineData("""{ "fact": "indexed", "Fact": "indexed" }""", "when.Fact", "unknown property \"Fact\"")]
     [InlineData("""{ "fact": "indexed", "fact": "price-is-free" }""", "when.fact", "property \"fact\" appears more than once")]
     [InlineData("""{ "contains": [ "x" ] }""", "when", "\"contains\" needs a \"field\"")]
-    [InlineData("""{ "field": "series.name", "contains": [ "x" ] }""", "when", "field conditions come in the next change")]
     public void A_mistake_is_reported_with_its_path(string json, string path, string message)
     {
         var (condition, errors) = Try(json);
