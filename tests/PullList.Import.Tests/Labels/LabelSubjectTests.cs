@@ -83,4 +83,13 @@ public sealed class LabelSubjectTests
         Assert.Throws<ArgumentOutOfRangeException>(() => subject.WithId((IdField)(-1), 1));
         Assert.Throws<ArgumentOutOfRangeException>(() => subject.Has((Fact)99));
     }
+
+    [Fact]
+    public void Facts_fit_in_the_64_bit_storage()
+    {
+        const int Limit = 64;
+        int count = Enum.GetValues<Fact>().Length;
+
+        Assert.True(count <= Limit, $"Fact has {count} members, but LabelSubject stores facts in {Limit} bits; grow the storage before adding more.");
+    }
 }
