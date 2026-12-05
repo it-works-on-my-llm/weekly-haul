@@ -20,11 +20,17 @@ public static class LabelRules
     /// <summary>The largest file read; anything bigger is refused before parsing.</summary>
     public const int MaxBytes = 4 * 1024 * 1024;
 
+    public const int MaxLabels = 500;
+    public const int MaxRules = 10_000;
     public const int MaxDisabled = 10_000;
 
+    private const int MaxName = 100;
+    private const int MaxDescription = 200;
     private const string SlugRule = "use 1 to 64 lowercase letters, digits and single hyphens, starting with a letter and not ending with a hyphen";
 
     private static readonly string[] TopNames = ["format", "labels", "rules", "disable"];
+    private static readonly string[] LabelNames = ["id", "name", "kind"];
+    private static readonly string[] RuleNames = ["id", "label", "description", "when", "unless"];
 
     /// <summary>Reads and checks one rules file; <c>File</c> is null whenever there's any error.</summary>
     /// <param name="origin">Where the file came from, such as its name; copied into every error.</param>
@@ -76,15 +82,15 @@ public static class LabelRules
             errors.Add(("format", $"format {LabelText.Shorten(format.GetRawText())} isn't supported; this version of Weekly Haul reads format {FormatVersion}"));
         }
 
-        // Label definitions and rules are read in the next change; until then only empty lists pass.
-        foreach (string name in (string[])["labels", "rules"])
-        {
-            if (props.TryGetValue(name, out var list) && (list.ValueKind != JsonValueKind.Array || list.GetArrayLength() > 0))
-            {
-                errors.Add((name, list.ValueKind == JsonValueKind.Array ? $"{name} come in the next change" : $"must be a list of {name}"));
-            }
-        }
-
+        // Each id maps to the path of the entry that first defined it.
+        var labelIds = new Dictionary<string, string>(StringComparer.Ordinal);
+        var labels = Items(props, "labels", MaxLabels, "labels", errors)
+            .Select(item => ReadLabel(item.Node, item.Path, labelIds, errors))
+            .ToList();
+        var ruleIds = new Dictionary<string, string>(StringComparer.Ordinal);
+        var rules = Items(props, "rules", MaxRules, "rules", errors)
+            .Select(item => ReadRule(item.Node, item.Path, labelIds, ruleIds, errors))
+            .ToList();
         var disabled = new List<string>();
         // Each id maps to the path of the entry that first listed it.
         var disabledIds = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -105,7 +111,75 @@ public static class LabelRules
             }
         }
 
-        return new LabelRulesFile([], [], disabled);
+        // Load hands out the file only when there are no errors, so no null entry is ever seen.
+        return new LabelRulesFile([.. labels.OfType<LabelDefinition>()], [.. rules.OfType<LabelRule>()], disabled);
+    }
+
+    private static LabelDefinition? ReadLabel(JsonElement node, string path, Dictionary<string, string> labelIds, Errors errors)
+    {
+        if (Properties(node, path, LabelNames, errors, "a label must be an object") is not { } props)
+        {
+            return null;
+        }
+
+        string? id = SlugValue(props, path, "id", errors);
+        if (id is not null && !labelIds.TryAdd(id, path))
+        {
+            errors.Add(($"{path}.id", $"label id \"{id}\" is already defined at {labelIds[id]}"));
+            id = null;
+        }
+
+        string? name = Text(props, path, "name", MaxName, errors);
+        LabelKind? kind = null;
+        if (Required(props, path, "kind", errors) is { } value)
+        {
+            kind = value.ValueKind == JsonValueKind.String ? value.GetString() switch
+            {
+                "content" => LabelKind.Content,
+                "imprint" => LabelKind.Imprint,
+                _ => null,
+            } : null;
+            if (kind is null)
+            {
+                errors.Add(($"{path}.kind", $"kind {LabelText.Shorten(value.GetRawText())} isn't one of: content, imprint"));
+            }
+        }
+
+        return id is null || name is null || kind is null ? null : new LabelDefinition(new LabelId(id), name, kind.Value);
+    }
+
+    private static LabelRule? ReadRule(JsonElement node, string path, Dictionary<string, string> labelIds, Dictionary<string, string> ruleIds, Errors errors)
+    {
+        if (Properties(node, path, RuleNames, errors, "a rule must be an object") is not { } props)
+        {
+            return null;
+        }
+
+        int before = errors.Count;
+        string? id = SlugValue(props, path, "id", errors);
+        if (id is not null && !ruleIds.TryAdd(id, path))
+        {
+            errors.Add(($"{path}.id", $"rule id \"{id}\" is already defined at {ruleIds[id]}"));
+        }
+
+        string? label = null;
+        if (Required(props, path, "label", errors) is { } value)
+        {
+            label = value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+            if (label is null || !labelIds.ContainsKey(label))
+            {
+                // Cross-file lookup comes with user files (#126).
+                errors.Add(($"{path}.label", $"rule uses label {LabelText.Shorten(value.GetRawText())}, which this file doesn't define"));
+                label = null;
+            }
+        }
+
+        string? description = Text(props, path, "description", MaxDescription, errors);
+        var when = Required(props, path, "when", errors) is { } whenNode ? ConditionParser.Parse(whenNode, $"{path}.when", errors) : null;
+        var unless = props.TryGetValue("unless", out var unlessNode) ? ConditionParser.Parse(unlessNode, $"{path}.unless", errors) : null;
+
+        // With no new mistake, every check above passed, so nothing used here is null.
+        return errors.Count == before ? new LabelRule(id!, new LabelId(label!), description!, when!, unless) : null;
     }
 
     /// <summary>The object's properties; unknown and repeated names are mistakes.</summary>
@@ -157,5 +231,50 @@ public static class LabelRules
         }
 
         return [.. list.EnumerateArray().Select((node, i) => (node, $"{name}[{i}]"))];
+    }
+
+    private static JsonElement? Required(Dictionary<string, JsonElement> props, string path, string name, Errors errors)
+    {
+        if (props.TryGetValue(name, out var value))
+        {
+            return value;
+        }
+
+        errors.Add((path, $"{name} is missing"));
+        return null;
+    }
+
+    private static string? SlugValue(Dictionary<string, JsonElement> props, string path, string name, Errors errors)
+    {
+        if (Required(props, path, name, errors) is not { } value)
+        {
+            return null;
+        }
+
+        string? text = value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        if (Slug.IsValid(text))
+        {
+            return text;
+        }
+
+        errors.Add(($"{path}.{name}", $"{name} {LabelText.Shorten(value.GetRawText())} isn't valid: {SlugRule}"));
+        return null;
+    }
+
+    private static string? Text(Dictionary<string, JsonElement> props, string path, string name, int max, Errors errors)
+    {
+        if (Required(props, path, name, errors) is not { } value)
+        {
+            return null;
+        }
+
+        string? text = value.ValueKind == JsonValueKind.String ? value.GetString()?.Trim() : null;
+        if (text is { Length: > 0 } && text.Length <= max)
+        {
+            return text;
+        }
+
+        errors.Add(($"{path}.{name}", $"{name} must be text of 1 to {max} characters, not counting spaces at the ends"));
+        return null;
     }
 }
