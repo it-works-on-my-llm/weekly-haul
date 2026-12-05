@@ -42,10 +42,20 @@ public static class LabelText
         return result.ToString();
     }
 
-    /// <summary><paramref name="value"/> cut to its first 80 characters and an ellipsis (U+2026) when it is longer.</summary>
+    /// <summary>
+    /// <paramref name="value"/> cut to its first 80 characters and an ellipsis
+    /// (U+2026) when it is longer. A cut never splits a surrogate pair: it moves
+    /// one character earlier instead.
+    /// </summary>
     public static string Shorten(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
-        return value.Length <= MaxQuoted ? value : string.Concat(value.AsSpan(0, MaxQuoted), "\u2026");
+        if (value.Length <= MaxQuoted)
+        {
+            return value;
+        }
+
+        int cut = char.IsHighSurrogate(value[MaxQuoted - 1]) ? MaxQuoted - 1 : MaxQuoted;
+        return string.Concat(value.AsSpan(0, cut), "\u2026");
     }
 }

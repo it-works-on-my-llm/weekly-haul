@@ -6,6 +6,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="PullList.Import.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <EmbeddedResource Include="..\..\publishers\*.json" LogicalName="publishers/%(Filename)%(Extension)" />
   </ItemGroup>
 

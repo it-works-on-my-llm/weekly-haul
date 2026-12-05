@@ -27,4 +27,15 @@ public sealed class LabelTextTests
         Assert.Equal(eighty, LabelText.Shorten(eighty));
         Assert.Equal(eighty + "\u2026", LabelText.Shorten(eighty + "b"));
     }
+
+    [Fact]
+    public void Shorten_never_splits_a_surrogate_pair()
+    {
+        string face = char.ConvertFromUtf32(0x1F600); // two UTF-16 units
+
+        // The pair would straddle the cut, so the cut moves one character earlier.
+        Assert.Equal(new string('a', 79) + "\u2026", LabelText.Shorten(new string('a', 79) + face + "zz"));
+        // The pair ends exactly at the cut, so it stays.
+        Assert.Equal(new string('a', 78) + face + "\u2026", LabelText.Shorten(new string('a', 78) + face + "zz"));
+    }
 }
