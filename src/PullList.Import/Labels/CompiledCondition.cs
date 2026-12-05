@@ -128,9 +128,22 @@ internal abstract class CompiledCondition
         public override bool Matches(LabelSubject subject) => subject.Text(field) is string text && pattern.IsMatch(text);
     }
 
+    // Matches when any of the item's ids is listed.
     private sealed class IdSet(IdField field, FrozenSet<long> ids) : CompiledCondition
     {
-        public override bool Matches(LabelSubject subject) => subject.Id(field) is long id && ids.Contains(id);
+        public override bool Matches(LabelSubject subject)
+        {
+            var mine = subject.Ids(field);
+            for (int i = 0; i < mine.Count; i++)
+            {
+                if (ids.Contains(mine[i]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
     }
 
     private sealed class FormatSet(FrozenSet<Format> formats) : CompiledCondition

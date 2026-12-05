@@ -71,7 +71,7 @@ A `field` condition takes exactly one test:
 - `contains`: the field contains one of them;
 - `startsWith`: the field starts with one of them;
 - `matches`: the field matches one pattern (a single string, not a list);
-- `in`: an id field is one of the listed GCD ids (whole numbers).
+- `in`: an id field: the item has one of the listed GCD ids (an issue can have several brands and brand groups).
 
 `equals`, `contains`, `startsWith` and `matches` work on **text fields**:
 

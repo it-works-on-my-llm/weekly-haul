@@ -60,7 +60,7 @@ public sealed class CompiledConditionTests
     public void In_checks_a_large_id_list(long seriesId, bool expected)
     {
         string ids = string.Join(", ", Enumerable.Range(100_001, 10_000));
-        var subject = Item.WithId(IdField.SeriesId, seriesId);
+        var subject = Item.WithIds(IdField.SeriesId, [seriesId]);
 
         Assert.Equal(expected, Matches($$"""{ "field": "series.id", "in": [ {{ids}} ] }""", subject));
     }
@@ -72,6 +72,19 @@ public sealed class CompiledConditionTests
     public void In_needs_a_known_id_in_the_list(string json, bool expected)
     {
         Assert.Equal(expected, Matches(json, Item));
+    }
+
+    [Theory]
+    [InlineData("""{ "field": "brand.id", "in": [ 9 ] }""", true)]
+    [InlineData("""{ "field": "brand.id", "in": [ 7 ] }""", true)]
+    [InlineData("""{ "field": "brand.id", "in": [ 3, 8 ] }""", false)]
+    public void In_matches_any_of_the_items_ids(string json, bool expected)
+    {
+        var subject = Item.WithId(IdField.BrandId, 9);
+
+        Assert.Equal([7, 9], subject.Ids(IdField.BrandId));
+        Assert.Equal(expected, Matches(json, subject));
+        Assert.False(Matches(json, Item.WithIds(IdField.BrandId, [])));
     }
 
     [Theory]
