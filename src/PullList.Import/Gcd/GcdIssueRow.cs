@@ -14,8 +14,10 @@ namespace PullList.Import;
 /// ellipsis and stays within the limit.
 /// <see cref="BrandIds"/> holds the issue's live brands and <see cref="BrandGroupIds"/>
 /// the union of their live groups, both ascending without repeats and empty when
-/// none (see <see cref="GcdBrandLinks"/>). Record equality compares these lists by
-/// reference.
+/// none (see <see cref="GcdBrandLinks"/>). <see cref="Facts"/> holds the label facts
+/// true for the issue that come from its own fields (see <see cref="GcdFacts"/>), in
+/// <see cref="Fact"/> order and empty when none; the story facts aren't worked out yet.
+/// Record equality compares these three lists by reference.
 /// </remarks>
 public sealed record GcdIssueRow(
     long IssueId,
@@ -47,4 +49,5 @@ public sealed record GcdIssueRow(
     string? SeriesNotes,
     LanguageCode? Language,
     IReadOnlyList<long> BrandIds,
-    IReadOnlyList<long> BrandGroupIds);
+    IReadOnlyList<long> BrandGroupIds,
+    IReadOnlyList<Fact> Facts);

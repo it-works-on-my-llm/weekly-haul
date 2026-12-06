@@ -61,8 +61,9 @@ public sealed class GcdDumpTests : IDisposable
         Assert.Equal(
             new GcdIssueRow(
                 1, "7", 10, 31, 0, "May 1987", "1987-05-00", "1987-02-10", 0, 7, "0.75 USD", 36m, "First appearance of Kip.", 1, "", null, "", "07001234567801", "Kip\u2019s Big Day",
-                "Caf\u00E9 Zorbo\u2019s Quarterly", "Cafe Zorbo's Quarterly", "Standard", "Was ongoing series", 1, Publisher, 2, "A made-up series.", new LanguageCode("fr"), [], []),
+                "Caf\u00E9 Zorbo\u2019s Quarterly", "Cafe Zorbo's Quarterly", "Standard", "Was ongoing series", 1, Publisher, 2, "A made-up series.", new LanguageCode("fr"), [], [], []),
             row);
+        Assert.Empty(row.Facts);
         Assert.Equal((1, 0), (_report.RowsRead, _report.RowsSkipped));
         Assert.Empty(_report.BadValues);
         Assert.Empty(_report.CutText);
@@ -76,10 +77,12 @@ public sealed class GcdDumpTests : IDisposable
 
         var row = Assert.Single(ReadAll(Publisher));
 
+        // A missing price is an empty price; the list is compared here, then by reference in the record.
+        Assert.Equal([Fact.PriceIsEmpty], row.Facts);
         Assert.Equal(
             new GcdIssueRow(
                 1, null, 10, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, Publisher, null, null, null, [], []),
+                null, null, null, null, null, Publisher, null, null, null, [], [], row.Facts),
             row);
         Assert.Empty(_report.BadValues);
         Assert.Empty(_report.CutText);
