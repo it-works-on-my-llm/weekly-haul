@@ -16,6 +16,8 @@ public sealed class GcdReadReport
     private readonly Dictionary<string, long> _linksRead = new(StringComparer.Ordinal);
     private readonly Dictionary<string, long> _linksSkipped = new(StringComparer.Ordinal);
     private readonly Dictionary<string, long> _linksDropped = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, long> _unknownStoryTypes = new(StringComparer.Ordinal);
+    private int _unknownNames;
 
     public GcdReadReport()
     {
@@ -24,6 +26,7 @@ public sealed class GcdReadReport
         LinksRead = new ReadOnlyDictionary<string, long>(_linksRead);
         LinksSkipped = new ReadOnlyDictionary<string, long>(_linksSkipped);
         LinksDropped = new ReadOnlyDictionary<string, long>(_linksDropped);
+        UnknownStoryTypes = new ReadOnlyDictionary<string, long>(_unknownStoryTypes);
     }
 
     /// <summary>Rows returned to the caller.</summary>
@@ -59,6 +62,19 @@ public sealed class GcdReadReport
 
     /// <summary>Issues marked as having no brand (no_brand = 1) that still have brand links; the links are kept.</summary>
     public long NoBrandIssuesWithLinks { get; private set; }
+
+    /// <summary>Live stories of the listed publishers' live issues that were read for the story facts.</summary>
+    public long StoriesRead { get; private set; }
+
+    /// <summary>
+    /// Stories per type name that isn't a known comic, content or structural type; they are
+    /// ignored. After <see cref="MaxUnknownStoryTypes"/> distinct names the rest count under
+    /// "(other)", and a missing name counts as "(none)".
+    /// </summary>
+    public IReadOnlyDictionary<string, long> UnknownStoryTypes { get; }
+
+    /// <summary>How many distinct unknown story type names <see cref="UnknownStoryTypes"/> keeps.</summary>
+    public const int MaxUnknownStoryTypes = 100;
 
     internal void AddRead()
     {
@@ -98,5 +114,27 @@ public sealed class GcdReadReport
     internal void AddNoBrandIssueWithLinks()
     {
         NoBrandIssuesWithLinks++;
+    }
+
+    internal void AddStoryRead()
+    {
+        StoriesRead++;
+    }
+
+    internal void AddUnknownStoryType(string name)
+    {
+        if (!_unknownStoryTypes.ContainsKey(name))
+        {
+            if (_unknownNames >= MaxUnknownStoryTypes)
+            {
+                name = "(other)";
+            }
+            else
+            {
+                _unknownNames++;
+            }
+        }
+
+        CollectionsMarshal.GetValueRefOrAddDefault(_unknownStoryTypes, name, out _)++;
     }
 }

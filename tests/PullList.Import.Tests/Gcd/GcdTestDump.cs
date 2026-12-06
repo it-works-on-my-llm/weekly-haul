@@ -32,7 +32,21 @@ internal sealed class GcdTestDump : IDisposable
         Db.Execute(Sql.Of($"CREATE TABLE gcd_brand_group (id INTEGER, deleted)"));
         Db.Execute(Sql.Of($"CREATE TABLE gcd_issue_brand_emblem (id INTEGER PRIMARY KEY, issue_id, brand_id)"));
         Db.Execute(Sql.Of($"CREATE TABLE gcd_brand_emblem_group (id INTEGER PRIMARY KEY, brand_id, brandgroup_id)"));
+        Db.Execute(Sql.Of($"CREATE TABLE gcd_story_type (id INTEGER, name)"));
+        Db.Execute(Sql.Of($"CREATE TABLE gcd_story (id INTEGER, issue_id, type_id, page_count, deleted)"));
+        Db.Execute(Sql.Of($"CREATE TABLE gcd_reprint (id INTEGER PRIMARY KEY, origin_id, target_id, origin_issue_id, target_issue_id)"));
+        Db.Execute(Sql.Of($"""
+            INSERT INTO gcd_story_type (id, name)
+            VALUES ({ComicStory}, 'comic story'), ({PhotoStory}, 'photo story'), ({Cover}, 'cover'), ({Advertisement}, 'advertisement'), ({TextArticle}, 'text article')
+            """));
     }
+
+    // Made-up ids for the story types the tests use.
+    public const long ComicStory = 1;
+    public const long PhotoStory = 2;
+    public const long Cover = 3;
+    public const long Advertisement = 4;
+    public const long TextArticle = 5;
 
     public string FilePath { get; }
 
@@ -75,6 +89,17 @@ internal sealed class GcdTestDump : IDisposable
     public void LinkBrand(long brandId, long groupId)
     {
         Db.Execute(Sql.Of($"INSERT INTO gcd_brand_emblem_group (brand_id, brandgroup_id) VALUES ({brandId}, {groupId})"));
+    }
+
+    public void AddStory(long id, long issueId, long typeId, double? pageCount = 10, long deleted = 0)
+    {
+        Db.Execute(Sql.Of($"INSERT INTO gcd_story (id, issue_id, type_id, page_count, deleted) VALUES ({id}, {issueId}, {typeId}, {pageCount}, {deleted})"));
+    }
+
+    /// <summary>Links a story (or, with no story, the whole issue) to its origin issue.</summary>
+    public void AddReprint(long originIssueId, long? targetStoryId, long targetIssueId)
+    {
+        Db.Execute(Sql.Of($"INSERT INTO gcd_reprint (target_id, origin_issue_id, target_issue_id) VALUES ({targetStoryId}, {originIssueId}, {targetIssueId})"));
     }
 
     /// <summary>Closes the writing connection and opens the file as a dump.</summary>
