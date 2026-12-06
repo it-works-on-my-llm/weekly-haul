@@ -13,11 +13,17 @@ public sealed class GcdReadReport
 {
     private readonly Dictionary<string, long> _badValues = new(StringComparer.Ordinal);
     private readonly Dictionary<string, long> _cutText = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, long> _linksRead = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, long> _linksSkipped = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, long> _linksDropped = new(StringComparer.Ordinal);
 
     public GcdReadReport()
     {
         BadValues = new ReadOnlyDictionary<string, long>(_badValues);
         CutText = new ReadOnlyDictionary<string, long>(_cutText);
+        LinksRead = new ReadOnlyDictionary<string, long>(_linksRead);
+        LinksSkipped = new ReadOnlyDictionary<string, long>(_linksSkipped);
+        LinksDropped = new ReadOnlyDictionary<string, long>(_linksDropped);
     }
 
     /// <summary>Rows returned to the caller.</summary>
@@ -34,6 +40,25 @@ public sealed class GcdReadReport
 
     /// <summary>Per column: text values cut to the length limit.</summary>
     public IReadOnlyDictionary<string, long> CutText { get; }
+
+    /// <summary>
+    /// Per link table (such as <c>gcd_issue_brand_emblem</c>): rows that passed the SQL filters
+    /// (live rows; for issue links, the listed publishers). Group links of brands no loaded issue
+    /// uses are counted here too, then not kept.
+    /// </summary>
+    public IReadOnlyDictionary<string, long> LinksRead { get; }
+
+    /// <summary>Per link table: links skipped because an id wasn't a positive whole number.</summary>
+    public IReadOnlyDictionary<string, long> LinksSkipped { get; }
+
+    /// <summary>
+    /// Per link table: links dropped past the cap of 50 brands per issue or 50 groups per brand.
+    /// A later repeat of an id that was already dropped is counted again.
+    /// </summary>
+    public IReadOnlyDictionary<string, long> LinksDropped { get; }
+
+    /// <summary>Issues marked as having no brand (no_brand = 1) that still have brand links; the links are kept.</summary>
+    public long NoBrandIssuesWithLinks { get; private set; }
 
     internal void AddRead()
     {
@@ -53,5 +78,25 @@ public sealed class GcdReadReport
     internal void AddCut(string column)
     {
         CollectionsMarshal.GetValueRefOrAddDefault(_cutText, column, out _)++;
+    }
+
+    internal void AddLinkRead(string table)
+    {
+        CollectionsMarshal.GetValueRefOrAddDefault(_linksRead, table, out _)++;
+    }
+
+    internal void AddLinkSkipped(string table)
+    {
+        CollectionsMarshal.GetValueRefOrAddDefault(_linksSkipped, table, out _)++;
+    }
+
+    internal void AddLinksDropped(string table, long count)
+    {
+        CollectionsMarshal.GetValueRefOrAddDefault(_linksDropped, table, out _) += count;
+    }
+
+    internal void AddNoBrandIssueWithLinks()
+    {
+        NoBrandIssuesWithLinks++;
     }
 }

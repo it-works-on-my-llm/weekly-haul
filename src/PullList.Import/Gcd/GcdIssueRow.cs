@@ -12,6 +12,10 @@ namespace PullList.Import;
 /// Text longer than <see cref="GcdValues.MaxNotes"/> characters for notes, or
 /// <see cref="GcdValues.MaxText"/> for everything else, is cut: it ends in an
 /// ellipsis and stays within the limit.
+/// <see cref="BrandIds"/> holds the issue's live brands and <see cref="BrandGroupIds"/>
+/// the union of their live groups, both ascending without repeats and empty when
+/// none (see <see cref="GcdBrandLinks"/>). Record equality compares these lists by
+/// reference.
 /// </remarks>
 public sealed record GcdIssueRow(
     long IssueId,
@@ -41,4 +45,6 @@ public sealed record GcdIssueRow(
     long? SeriesPublisherId,
     long? SeriesLanguageId,
     string? SeriesNotes,
-    LanguageCode? Language);
+    LanguageCode? Language,
+    IReadOnlyList<long> BrandIds,
+    IReadOnlyList<long> BrandGroupIds);

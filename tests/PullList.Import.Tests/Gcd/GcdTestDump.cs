@@ -28,6 +28,10 @@ internal sealed class GcdTestDump : IDisposable
                 on_sale_date_uncertain, sort_code, price, page_count, notes, deleted, is_indexed, isbn, variant_of_id, variant_name, barcode, title)
             """));
         Db.Execute(Sql.Of($"INSERT INTO stddata_language (id, code) VALUES (1, 'en'), (2, 'fr')"));
+        Db.Execute(Sql.Of($"CREATE TABLE gcd_brand (id INTEGER, deleted)"));
+        Db.Execute(Sql.Of($"CREATE TABLE gcd_brand_group (id INTEGER, deleted)"));
+        Db.Execute(Sql.Of($"CREATE TABLE gcd_issue_brand_emblem (id INTEGER PRIMARY KEY, issue_id, brand_id)"));
+        Db.Execute(Sql.Of($"CREATE TABLE gcd_brand_emblem_group (id INTEGER PRIMARY KEY, brand_id, brandgroup_id)"));
     }
 
     public string FilePath { get; }
@@ -51,6 +55,26 @@ internal sealed class GcdTestDump : IDisposable
             VALUES ({id}, '7', {seriesId}, 31, 0, 'May 1987', '1987-05-00', '1987-02-10', 0, 7, '0.75 USD', 36, 'First appearance of Kip.',
                 {deleted}, 1, '', NULL, '', '07001234567801', {IssueTitle})
             """));
+    }
+
+    public void AddBrand(long id, long deleted = 0)
+    {
+        Db.Execute(Sql.Of($"INSERT INTO gcd_brand (id, deleted) VALUES ({id}, {deleted})"));
+    }
+
+    public void AddGroup(long id, long deleted = 0)
+    {
+        Db.Execute(Sql.Of($"INSERT INTO gcd_brand_group (id, deleted) VALUES ({id}, {deleted})"));
+    }
+
+    public void LinkIssue(long issueId, long brandId)
+    {
+        Db.Execute(Sql.Of($"INSERT INTO gcd_issue_brand_emblem (issue_id, brand_id) VALUES ({issueId}, {brandId})"));
+    }
+
+    public void LinkBrand(long brandId, long groupId)
+    {
+        Db.Execute(Sql.Of($"INSERT INTO gcd_brand_emblem_group (brand_id, brandgroup_id) VALUES ({brandId}, {groupId})"));
     }
 
     /// <summary>Closes the writing connection and opens the file as a dump.</summary>
