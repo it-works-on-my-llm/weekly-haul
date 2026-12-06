@@ -140,6 +140,8 @@ public sealed class GcdDump : IDisposable
             report.AddNoBrandIssueWithLinks();
         }
 
+        string? price = GcdValues.Text(r, 10, "gcd_issue.price", GcdValues.MaxText, report);
+        long? isIndexed = GcdValues.Integer(r, 13, "gcd_issue.is_indexed", report);
         return new GcdIssueRow(
             issueId.Value,
             GcdValues.Text(r, 1, "gcd_issue.number", GcdValues.MaxText, report),
@@ -151,10 +153,10 @@ public sealed class GcdDump : IDisposable
             GcdValues.Text(r, 7, "gcd_issue.on_sale_date", GcdValues.MaxText, report),
             GcdValues.Integer(r, 8, "gcd_issue.on_sale_date_uncertain", report),
             GcdValues.Integer(r, 9, "gcd_issue.sort_code", report),
-            GcdValues.Text(r, 10, "gcd_issue.price", GcdValues.MaxText, report),
+            price,
             GcdValues.Number(r, 11, "gcd_issue.page_count", report),
             GcdValues.Text(r, 12, "gcd_issue.notes", GcdValues.MaxNotes, report),
-            GcdValues.Integer(r, 13, "gcd_issue.is_indexed", report),
+            isIndexed,
             GcdValues.Text(r, 14, "gcd_issue.isbn", GcdValues.MaxText, report),
             GcdValues.Integer(r, 15, "gcd_issue.variant_of_id", report),
             GcdValues.Text(r, 16, "gcd_issue.variant_name", GcdValues.MaxText, report),
@@ -170,6 +172,7 @@ public sealed class GcdDump : IDisposable
             GcdValues.Text(r, 26, "gcd_series.notes", GcdValues.MaxNotes, report),
             GcdValues.Language(r, 27, "stddata_language.code", report),
             brandIds,
-            links.BrandGroupIds(brandIds));
+            links.BrandGroupIds(brandIds),
+            GcdFacts.ForIssue(isIndexed, price));
     }
 }
