@@ -90,9 +90,9 @@ Format names: `single-issue`, `collected-edition`, `magazine`, `graphic-novel`. 
 Facts:
 
 - `indexed`: the GCD marks the issue fully indexed (only its top level, "full", counts);
-- `has-comic-story`: it has at least one comic story;
-- `only-non-story-content`: everything in it is non-story content;
-- `all-comic-stories-reprinted`: every comic story in it is a reprint;
+- `has-comic-story`: it has at least one comic story (photo stories count);
+- `only-non-story-content`: it's fully indexed, has no comic story, and has at least one content sequence such as an article, profile, illustration, pin-up, cover gallery, preview or letters page (covers, ads, credits and contents pages don't count);
+- `all-comic-stories-reprinted`: every comic story in it is a reprint and the reprints fill at least half its pages. A reprint of something dated after the issue, or a translation, doesn't count. If page counts are missing, the fact isn't set;
 - `price-is-free`: its price contains "0.00 free" in any case or spacing, or one of its parts is just "free", or it has at least one amount and every amount is zero;
 - `price-is-empty`: no price is recorded (missing or blank; "[none]" counts as a recorded price).
 

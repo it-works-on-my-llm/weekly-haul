@@ -15,8 +15,9 @@ namespace PullList.Import;
 /// <see cref="BrandIds"/> holds the issue's live brands and <see cref="BrandGroupIds"/>
 /// the union of their live groups, both ascending without repeats and empty when
 /// none (see <see cref="GcdBrandLinks"/>). <see cref="Facts"/> holds the label facts
-/// true for the issue that come from its own fields (see <see cref="GcdFacts"/>), in
-/// <see cref="Fact"/> order and empty when none; the story facts aren't worked out yet.
+/// true for the issue, worked out from its own fields and its live stories (see
+/// <see cref="GcdFacts"/> and <see cref="GcdStoryFacts"/>), in <see cref="Fact"/>
+/// order and empty when none.
 /// Record equality compares these three lists by reference.
 /// </remarks>
 public sealed record GcdIssueRow(

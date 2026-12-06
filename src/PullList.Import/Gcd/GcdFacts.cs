@@ -6,36 +6,62 @@ namespace PullList.Import;
 internal static partial class GcdFacts
 {
     /// <summary>
-    /// The facts true for an issue with these values, in <see cref="Fact"/> order;
-    /// empty when none.
+    /// The facts true for an issue with these values and story tally, in
+    /// <see cref="Fact"/> order; empty when none.
     /// </summary>
-    public static IReadOnlyList<Fact> ForIssue(long? isIndexed, string? price)
+    public static IReadOnlyList<Fact> ForIssue(long? isIndexed, string? price, decimal? pageCount, StoryTally stories)
     {
         bool indexed = Indexed(isIndexed);
-        bool free = PriceIsFree(price);
-        bool empty = PriceIsEmpty(price);
-        if (!indexed && !free && !empty)
-        {
-            return [];
-        }
-
-        var facts = new List<Fact>(3);
+        var facts = new List<Fact>(6);
         if (indexed)
         {
             facts.Add(Fact.Indexed);
         }
 
-        if (free)
+        if (stories.ComicStories > 0)
+        {
+            facts.Add(Fact.HasComicStory);
+        }
+
+        if (indexed && stories.ComicStories == 0 && stories.HasContent)
+        {
+            facts.Add(Fact.OnlyNonStoryContent);
+        }
+
+        if (AllComicStoriesReprinted(stories, pageCount))
+        {
+            facts.Add(Fact.AllComicStoriesReprinted);
+        }
+
+        if (PriceIsFree(price))
         {
             facts.Add(Fact.PriceIsFree);
         }
 
-        if (empty)
+        if (PriceIsEmpty(price))
         {
             facts.Add(Fact.PriceIsEmpty);
         }
 
+        if (facts.Count == 0)
+        {
+            return [];
+        }
+
         return facts.AsReadOnly();
+    }
+
+    /// <summary>
+    /// Every comic or photo story is reprinted, each has a page count above 0, and
+    /// together they fill at least half of the issue's page count, which must be above 0.
+    /// </summary>
+    public static bool AllComicStoriesReprinted(StoryTally stories, decimal? pageCount)
+    {
+        return stories.ComicStories > 0
+            && stories.Reprinted == stories.ComicStories
+            && !stories.MissingPages
+            && pageCount is > 0
+            && stories.ComicPages * 2 >= pageCount.Value;
     }
 
     /// <summary>True only when GCD marks the issue fully indexed.</summary>

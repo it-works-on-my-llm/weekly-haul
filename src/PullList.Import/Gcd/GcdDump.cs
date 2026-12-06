@@ -31,6 +31,9 @@ public sealed class GcdDump : IDisposable
         ["gcd_brand_emblem_group"] = ["brand_id", "brandgroup_id"],
         ["gcd_brand"] = ["id", "deleted"],
         ["gcd_brand_group"] = ["id", "deleted"],
+        ["gcd_story"] = ["id", "issue_id", "type_id", "page_count", "deleted"],
+        ["gcd_story_type"] = ["id", "name"],
+        ["gcd_reprint"] = ["target_id", "origin_issue_id"],
     };
 
     private readonly SqliteConnection _connection;
@@ -52,9 +55,10 @@ public sealed class GcdDump : IDisposable
     /// read one at a time as they are enumerated.
     /// </summary>
     /// <remarks>
-    /// The brand links (<see cref="GcdBrandLinks"/>) load on the first row requested,
-    /// before any issue. <paramref name="cancellationToken"/> is checked between rows
-    /// and also interrupts SQLite mid-step, in the link load as in the issue read;
+    /// The brand links (<see cref="GcdBrandLinks"/>) and the stories
+    /// (<see cref="GcdStoryFacts"/>) load on the first row requested, before any issue.
+    /// <paramref name="cancellationToken"/> is checked between rows and also interrupts
+    /// SQLite mid-step, in those loads as in the issue read;
     /// either way the read ends with <see cref="OperationCanceledException"/>.
     /// An empty publisher list reads nothing.
     /// </remarks>
@@ -112,7 +116,8 @@ public sealed class GcdDump : IDisposable
         sqlite3 db = _connection.Handle!;
         using var interrupt = cancellationToken.Register(() => raw.sqlite3_interrupt(db));
         var links = GcdBrandLinks.Load(_connection, ids, report, cancellationToken);
-        var rows = _connection.QueryEach(statement, r => Map(r, links, report), cancellationToken: cancellationToken);
+        var stories = GcdStoryFacts.Load(_connection, ids, report, cancellationToken);
+        var rows = _connection.QueryEach(statement, r => Map(r, links, stories, report), cancellationToken: cancellationToken);
         foreach (var row in Cancellable(rows, cancellationToken))
         {
             if (row is not null)
@@ -123,7 +128,7 @@ public sealed class GcdDump : IDisposable
         }
     }
 
-    private static GcdIssueRow? Map(SqliteDataReader r, GcdBrandLinks links, GcdReadReport report)
+    private static GcdIssueRow? Map(SqliteDataReader r, GcdBrandLinks links, GcdStoryFacts stories, GcdReadReport report)
     {
         long? issueId = GcdValues.Integer(r, 0, "gcd_issue.id", report);
         long? seriesId = GcdValues.Integer(r, 2, "gcd_issue.series_id", report);
@@ -141,6 +146,7 @@ public sealed class GcdDump : IDisposable
         }
 
         string? price = GcdValues.Text(r, 10, "gcd_issue.price", GcdValues.MaxText, report);
+        decimal? pageCount = GcdValues.Number(r, 11, "gcd_issue.page_count", report);
         long? isIndexed = GcdValues.Integer(r, 13, "gcd_issue.is_indexed", report);
         return new GcdIssueRow(
             issueId.Value,
@@ -154,7 +160,7 @@ public sealed class GcdDump : IDisposable
             GcdValues.Integer(r, 8, "gcd_issue.on_sale_date_uncertain", report),
             GcdValues.Integer(r, 9, "gcd_issue.sort_code", report),
             price,
-            GcdValues.Number(r, 11, "gcd_issue.page_count", report),
+            pageCount,
             GcdValues.Text(r, 12, "gcd_issue.notes", GcdValues.MaxNotes, report),
             isIndexed,
             GcdValues.Text(r, 14, "gcd_issue.isbn", GcdValues.MaxText, report),
@@ -173,6 +179,6 @@ public sealed class GcdDump : IDisposable
             GcdValues.Language(r, 27, "stddata_language.code", report),
             brandIds,
             links.BrandGroupIds(brandIds),
-            GcdFacts.ForIssue(isIndexed, price));
+            GcdFacts.ForIssue(isIndexed, price, pageCount, stories.For(issueId.Value)));
     }
 }
