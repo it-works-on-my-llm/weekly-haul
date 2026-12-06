@@ -40,6 +40,9 @@ public sealed class GcdFactsTests
     [InlineData("0.00 USD")]
     [InlineData("0.00 USD; 0.00 CAD")]
     [InlineData("0.00")]
+    [InlineData("FREE")]
+    [InlineData("[FREE]")]
+    [InlineData("2.25 USD; FREE")]
     public void Free_prices_are_free(string price)
     {
         Assert.True(GcdFacts.PriceIsFree(price));
@@ -51,6 +54,7 @@ public sealed class GcdFactsTests
     [InlineData("")]
     [InlineData(null)]
     [InlineData("free shipping offer")]
+    [InlineData("freebie")]
     [InlineData("10.00 USD")]
     [InlineData("0.001 USD")]
     [InlineData("1.00 USD; 0.00 CAD")]

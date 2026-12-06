@@ -93,7 +93,7 @@ Facts:
 - `has-comic-story`: it has at least one comic story;
 - `only-non-story-content`: everything in it is non-story content;
 - `all-comic-stories-reprinted`: every comic story in it is a reprint;
-- `price-is-free`: its price contains "0.00 free" in any case or spacing, or it has at least one amount and every amount is zero;
+- `price-is-free`: its price contains "0.00 free" in any case or spacing, or one of its parts is just "free", or it has at least one amount and every amount is zero;
 - `price-is-empty`: no price is recorded (missing or blank; "[none]" counts as a recorded price).
 
 The importer works facts out for each item. That part arrives in later changes, so for now facts are checked for spelling only.

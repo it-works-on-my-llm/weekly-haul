@@ -54,7 +54,9 @@ internal static partial class GcdFacts
 
     /// <summary>
     /// The price says the issue is free: it contains "0.00 free" (in any case or
-    /// spacing), or it holds at least one amount and every amount is zero.
+    /// spacing), or one of its ";"-separated parts, with brackets, parentheses and
+    /// spaces trimmed from its ends, is just "free", or it holds at least one amount
+    /// and every amount is zero.
     /// </summary>
     public static bool PriceIsFree(string? price)
     {
@@ -67,6 +69,14 @@ internal static partial class GcdFacts
         if (text.Contains("0.00 free", StringComparison.Ordinal))
         {
             return true;
+        }
+
+        foreach (string part in text.Split(';'))
+        {
+            if (part.Trim(PartEnds) == "free")
+            {
+                return true;
+            }
         }
 
         bool any = false;
@@ -84,6 +94,8 @@ internal static partial class GcdFacts
 
         return any;
     }
+
+    private static readonly char[] PartEnds = ['[', ']', '(', ')', ' '];
 
     // An amount such as 0.00, 0.12, 19.95 or 2, not part of a longer number.
     // The text is a stored value already cut to GcdValues.MaxText characters.
